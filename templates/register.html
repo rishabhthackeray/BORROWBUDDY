@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BorrowBuddy | Register</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="auth-page">
+    <div class="auth-container">
+        <div class="auth-card">
+
+            <h1>Create Account</h1>
+            <p>Join your campus sharing community.</p>
+
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    {% for message in messages %}
+                        <p class="flash-message">{{ message }}</p>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form action="{{ url_for('register') }}" method="POST">
+
+                <label>Full Name</label>
+                <input
+                    type="text"
+                    name="name"
+                    placeholder="Enter your full name"
+                    required
+                    maxlength="100"
+                >
+
+                <label>College Email</label>
+                <input
+                    type="email"
+                    name="email"
+                    placeholder="Enter your college email"
+                    required
+                    maxlength="254"
+                >
+
+                <label>Branch</label>
+                <select name="branch" required>
+                    <option value="" disabled selected>Select your branch</option>
+                    <option value="IT">Information Technology (IT)</option>
+                    <option value="AIML">Artificial Intelligence & Machine Learning (AIML)</option>
+                    <option value="CSE">Computer Science (CSE)</option>
+                    <option value="ENTC">Electronics & Telecommunication (ENTC)</option>
+                    <option value="OTHER">Other</option>
+                </select>
+
+                <!-- ACADEMIC BATCH -->
+                <label>Academic Batch</label>
+                <select name="year" required>
+                    <option value="" disabled selected>Select your academic batch</option>
+                    <option value="2026-2030">2026-2030</option>
+                    <option value="2025-2029">2025-2029</option>
+                    <option value="2024-2028">2024-2028</option>
+                    <option value="2023-2027">2023-2027</option>
+                    <option value="2022-2026">2022-2026</option>
+                </select>
+
+                <label>Roll Number</label>
+                <input
+                    type="text"
+                    name="roll"
+                    placeholder="Enter your roll number"
+                    required
+                    maxlength="30"
+                >
+
+                <label>Password</label>
+                <input
+                    type="password"
+                    name="password"
+                    placeholder="Create a password"
+                    required
+                    minlength="8"
+                >
+
+                <label>Confirm Password</label>
+                <input
+                    type="password"
+                    name="confirm_password"
+                    placeholder="Confirm your password"
+                    required
+                    minlength="8"
+                >
+
+                <button type="submit">Create Account</button>
+
+            </form>
+
+            <p class="auth-switch">
+                Already have an account?
+                <a href="{{ url_for('login') }}">Login</a>
+            </p>
+
+            <a href="{{ url_for('home') }}">Back to Home</a>
+
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,365 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>BorrowBuddy | Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="dashboard-page">
+
+    <!-- NAVBAR -->
+    <header class="site-header dashboard-header">
+
+        <a href="{{ url_for('home') }}" class="brand">
+            BorrowBuddy
+        </a>
+
+        <nav class="main-nav">
+            <a href="{{ url_for('home') }}">Home</a>
+            <a href="{{ url_for('dashboard') }}" class="active">Dashboard</a>
+            <a href="{{ url_for('explore') }}">Explore</a>
+            <a href="{{ url_for('add_item') }}">List an Item</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </nav>
+
+    </header>
+
+
+    <main class="dashboard-container">
+
+        <!-- WELCOME -->
+        <section class="dashboard-welcome">
+
+            <div>
+                <span class="dashboard-eyebrow">
+                    STUDENT DASHBOARD
+                </span>
+
+                <h1>
+                    Welcome back, {{ user_name }}<span>.</span>
+                </h1>
+
+                <p>
+                    Manage your listings and explore your campus community.
+                </p>
+            </div>
+
+            <div class="dashboard-welcome-graphic">
+                🎓
+            </div>
+
+        </section>
+
+
+        <!-- STUDENT INFORMATION -->
+        <section class="dashboard-profile">
+
+            <div class="profile-icon">👤</div>
+
+            <div>
+                <h3>{{ user_name }}</h3>
+
+                {% if user %}
+                    <p>
+                        {{ user["branch"] }} |
+                        {{ user["year"] }} |
+                        Roll No. {{ user["roll"] }}
+                    </p>
+                {% endif %}
+            </div>
+
+        </section>
+
+
+        <!-- STATISTICS -->
+        <section class="dashboard-stats">
+
+            <div class="dashboard-stat-card">
+
+                <div class="stat-icon blue">📦</div>
+
+                <div>
+                    <span>Total Listings</span>
+                    <h2>{{ total_items }}</h2>
+                </div>
+
+            </div>
+
+
+            <div class="dashboard-stat-card">
+
+                <div class="stat-icon green">✓</div>
+
+                <div>
+                    <span>Available Items</span>
+                    <h2>{{ available_items }}</h2>
+                </div>
+
+            </div>
+
+
+            <div class="dashboard-stat-card">
+
+                <div class="stat-icon purple">📚</div>
+
+                <div>
+                    <span>Categories</span>
+                    <h2>{{ categories|length }}</h2>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- QUICK ACTIONS -->
+        <section class="dashboard-section">
+
+            <div class="dashboard-section-heading">
+                <div>
+                    <span class="dashboard-eyebrow">
+                        GET STARTED
+                    </span>
+
+                    <h2>Quick Actions</h2>
+                </div>
+            </div>
+
+
+            <div class="dashboard-actions">
+
+                <a href="{{ url_for('add_item') }}"
+                   class="dashboard-action-card">
+
+                    <div class="action-icon">＋</div>
+
+                    <div>
+                        <h3>List an Item</h3>
+                        <p>Share something with students.</p>
+                    </div>
+
+                    <span class="action-arrow">→</span>
+
+                </a>
+
+
+                <a href="{{ url_for('explore') }}"
+                   class="dashboard-action-card">
+
+                    <div class="action-icon">🔍</div>
+
+                    <div>
+                        <h3>Explore Items</h3>
+                        <p>Find useful campus resources.</p>
+                    </div>
+
+                    <span class="action-arrow">→</span>
+
+                </a>
+
+            </div>
+
+        </section>
+
+
+        <!-- CATEGORY OVERVIEW -->
+        <section class="dashboard-section">
+
+            <div class="dashboard-section-heading">
+
+                <div>
+                    <span class="dashboard-eyebrow">
+                        YOUR COLLECTION
+                    </span>
+
+                    <h2>Item Categories</h2>
+                </div>
+
+            </div>
+
+
+            <div class="dashboard-category-grid">
+
+                {% set icons = {
+                    "Books": "📚",
+                    "Electronics": "💻",
+                    "Stationery": "✏️",
+                    "Sports": "🏀",
+                    "Other": "🎒"
+                } %}
+
+                {% for category in categories %}
+
+                    <div class="dashboard-category-card">
+
+                        <div class="category-graphic">
+                            {{ icons.get(category["category"], "🎒") }}
+                        </div>
+
+                        <h3>{{ category["category"] }}</h3>
+
+                        <p>
+                            {{ category["total"] }} listed
+                        </p>
+
+                    </div>
+
+                {% else %}
+
+                    <div class="dashboard-empty-category">
+                        <span>📦</span>
+                        <p>Your categories will appear here.</p>
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+
+        <!-- MY LISTINGS -->
+        <section class="dashboard-section">
+
+            <div class="dashboard-section-heading">
+
+                <div>
+                    <span class="dashboard-eyebrow">
+                        MANAGE YOUR ITEMS
+                    </span>
+
+                    <h2>My Listings</h2>
+                </div>
+
+                <a href="{{ url_for('add_item') }}"
+                   class="dashboard-add-link">
+                    + Add New
+                </a>
+
+            </div>
+
+
+            <div class="dashboard-listings">
+
+                {% for item in my_items %}
+
+                    <article class="dashboard-listing-card">
+
+                        <div class="listing-graphic">
+
+                            {% if item["category"] == "Books" %}
+                                📚
+                            {% elif item["category"] == "Electronics" %}
+                                💻
+                            {% elif item["category"] == "Stationery" %}
+                                ✏️
+                            {% elif item["category"] == "Sports" %}
+                                🏀
+                            {% else %}
+                                🎒
+                            {% endif %}
+
+                        </div>
+
+
+                        <div class="listing-details">
+
+                            <span class="listing-category">
+                                {{ item["category"] }}
+                            </span>
+
+                            <h3>{{ item["title"] }}</h3>
+
+                            <p>{{ item["description"] }}</p>
+
+                            <span class="listing-condition">
+                                Condition: {{ item["item_condition"] }}
+                            </span>
+
+                        </div>
+
+
+                        <div class="listing-status">
+
+                            {% if item["availability"] == "Available" %}
+
+                                <span class="status-available">
+                                    ● Available
+                                </span>
+
+                            {% else %}
+
+                                <span class="status-unavailable">
+                                    ● {{ item["availability"] }}
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                    </article>
+
+                {% else %}
+
+                    <div class="dashboard-empty">
+
+                        <div class="empty-graphic">🛍️</div>
+
+                        <h3>No listings yet</h3>
+
+                        <p>
+                            You haven't listed any items.
+                            Start sharing with your campus community!
+                        </p>
+
+                        <a href="{{ url_for('add_item') }}">
+                            + List Your First Item
+                        </a>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+
+        <!-- FOOTER CTA -->
+        <section class="dashboard-bottom-cta">
+
+            <div>
+                <span class="dashboard-eyebrow">
+                    BORROW. SHARE. REPEAT.
+                </span>
+
+                <h2>Sharing makes campus life better.</h2>
+
+                <p>
+                    Be a part of a more connected student community.
+                </p>
+            </div>
+
+            <a href="{{ url_for('explore') }}">
+                Explore Now →
+            </a>
+
+        </section>
+
+    </main>
+
+
+    <footer class="site-footer dashboard-footer">
+        <span>© BorrowBuddy 2026</span>
+        <span>Built for students, powered by sharing.</span>
+    </footer>
+
+</body>
+</html>
