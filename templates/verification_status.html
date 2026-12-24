@@ -1,0 +1,129 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verification Status | BorrowBuddy</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f8f3ed;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .status-card {
+            background: white;
+            width: 100%;
+            max-width: 450px;
+            padding: 40px 30px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+        }
+
+        .logo {
+            font-size: 30px;
+            font-weight: bold;
+            margin-bottom: 30px;
+        }
+
+        .logo span:first-child {
+            color: #70283D;
+        }
+
+        .logo span:last-child {
+            color: #91465A;
+        }
+
+        h1 {
+            color: #70283D;
+            margin-bottom: 15px;
+        }
+
+        p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .status {
+            background: #fff4d6;
+            color: #805d00;
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            font-weight: bold;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #70283D;
+            color: white;
+            text-decoration: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            background: #91465A;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="status-card">
+
+        <div class="logo">
+            <span>borrow</span><span>buddy</span>
+        </div>
+
+        <h1>Verification Status</h1>
+
+        <p>Hello, {{ user.name }}!</p>
+
+        {% if not user.email_verified %}
+            <div class="status">Email Verification Required</div>
+            <p>Please verify your email address to continue.</p>
+            <a href="{{ url_for('verify_student') }}" class="btn">
+                Verify Email
+            </a>
+
+        {% elif user.verification_status == 'pending' %}
+            <div class="status">Verification Pending</div>
+            <p>Your account is waiting for admin approval. Please check again later.</p>
+
+        {% elif user.verification_status == 'verified' %}
+            <div class="status">Account Verified</div>
+            <p>Your account has been approved. You can now access BorrowBuddy.</p>
+            <a href="{{ url_for('dashboard') }}" class="btn">
+                Go to Dashboard
+            </a>
+
+        {% elif user.verification_status == 'rejected' %}
+            <div class="status">Verification Rejected</div>
+            <p>Your account verification was rejected. Please contact the administrator.</p>
+
+        {% else %}
+            <div class="status">Status Unavailable</div>
+            <p>Your verification status could not be determined. Please contact support.</p>
+        {% endif %}
+
+        <a href="{{ url_for('logout') }}" class="btn">Logout</a>
+
+    </div>
+</body>
+</html>
+```

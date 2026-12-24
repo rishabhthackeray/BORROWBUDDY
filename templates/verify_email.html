@@ -1,0 +1,99 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>BorrowBuddy | Verify Email</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/brand-nav.css') }}">
+</head>
+
+<body class="auth-page">
+
+<div class="auth-container">
+
+    <div class="auth-card">
+
+        <h1>Verify Your Email</h1>
+
+        <p>
+            We've sent a verification OTP to your registered
+            college email address.
+        </p>
+
+        <p>
+            <strong>{{ user.email }}</strong>
+        </p>
+
+        <!-- FLASH MESSAGES -->
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <p class="flash-message">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+
+        <!-- OTP FORM -->
+
+        <form action="{{ url_for('verify_student') }}"
+              method="POST">
+
+            <label>Enter 6-Digit OTP</label>
+
+            <input
+                type="text"
+                name="otp"
+                placeholder="Enter your OTP"
+                maxlength="6"
+                minlength="6"
+                pattern="[0-9]{6}"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                required
+            >
+
+            <button type="submit">
+                Verify Email
+            </button>
+
+        </form>
+
+
+        <!-- RESEND OTP -->
+
+        <form action="{{ url_for('resend_otp') }}"
+              method="POST">
+
+            <button type="submit">
+                Resend OTP
+            </button>
+
+        </form>
+
+
+        <p class="auth-switch">
+            Already verified?
+            <a href="{{ url_for('login') }}">Login</a>
+        </p>
+
+        <a href="{{ url_for('home') }}">
+            Back to Home
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+</html>

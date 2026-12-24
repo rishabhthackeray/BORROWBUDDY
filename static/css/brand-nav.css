@@ -1,0 +1,130 @@
+/* =========================================================
+   BORROWBUDDY — SHARED BRAND & NAVIGATION
+   Edit this file for the logo and navbar only.
+   Page-specific styling remains in ../style.css.
+========================================================= */
+
+:root {
+    --bb-burgundy: #70283D;
+    --bb-burgundy-hover: #87364F;
+    --bb-cream: #FFF9EA;
+    --bb-border: #E9D9B2;
+    --bb-text: #70283D;
+    --bb-muted: #81727A;
+}
+
+.bb-site-header {
+    min-height: 82px;
+    padding: 12px clamp(20px, 5vw, 76px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(255, 249, 234, .96);
+    border-bottom: 1px solid var(--bb-border);
+    box-shadow: 0 5px 22px rgba(80, 42, 48, .045);
+    backdrop-filter: blur(14px);
+}
+
+.bb-site-header .brand {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    color: var(--bb-burgundy);
+    text-decoration: none;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 32px;
+    line-height: 1;
+    font-weight: 800;
+    letter-spacing: -1.5px;
+}
+
+.bb-site-header .brand-wordmark { color: var(--bb-burgundy); }
+
+.bb-main-nav, .bb-header-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: clamp(14px, 2vw, 28px);
+}
+
+.bb-site-header .main-nav a,
+.bb-site-header .nav-login {
+    position: relative;
+    color: var(--bb-muted);
+    text-decoration: none;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 12px;
+    line-height: 1.4;
+    font-weight: 800;
+    letter-spacing: .7px;
+    text-transform: uppercase;
+    transition: color .2s ease;
+}
+
+.bb-site-header .main-nav a:hover,
+.bb-site-header .main-nav a.active,
+.bb-site-header .nav-login:hover { color: var(--bb-burgundy); }
+
+.bb-site-header .main-nav a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -8px;
+    height: 2px;
+    background: var(--bb-burgundy);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .2s ease;
+}
+
+.bb-site-header .main-nav a:hover::after,
+.bb-site-header .main-nav a.active::after { transform: scaleX(1); }
+
+.bb-site-header .button {
+    background: var(--bb-burgundy);
+    color: var(--bb-cream);
+    border: 1px solid var(--bb-burgundy);
+    border-radius: 12px;
+    padding: 12px 18px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.bb-site-header .button:hover { background: var(--bb-burgundy-hover); }
+
+@media (max-width: 850px) {
+    .bb-site-header { flex-wrap: wrap; justify-content: center; gap: 14px 22px; padding: 14px 18px; }
+    .bb-site-header .brand { font-size: 28px; }
+    .bb-main-nav { order: 3; width: 100%; gap: 12px 20px; }
+    .bb-header-actions { gap: 16px; }
+}
+
+@media (max-width: 480px) {
+    .bb-site-header .brand { font-size: 25px; }
+    .bb-site-header .main-nav a, .bb-site-header .nav-login { font-size: 10px; }
+    .bb-site-header .button { padding: 10px 12px; font-size: 10px; }
+}
+.brand-wordmark {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    white-space: nowrap;
+}
+
+.brand-borrow {
+    color: #70283D;
+}
+
+.brand-buddy {
+    color: #91465A;
+}

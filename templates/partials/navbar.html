@@ -1,0 +1,21 @@
+<header class="site-header bb-site-header">
+    {% include 'partials/brand.html' %}
+
+    <nav class="main-nav bb-main-nav" aria-label="Main navigation">
+        <a href="{{ url_for('home') }}" class="{% if request.endpoint == 'home' %}active{% endif %}">HOME</a>
+        <a href="{{ url_for('explore') }}" class="{% if request.endpoint == 'explore' %}active{% endif %}">EXPLORE</a>
+        {% if session.get('user_id') %}
+            <a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}">DASHBOARD</a>
+            <a href="{{ url_for('add_item') }}" class="{% if request.endpoint == 'add_item' %}active{% endif %}">LIST AN ITEM</a>
+        {% endif %}
+    </nav>
+
+    <div class="header-actions bb-header-actions">
+        {% if session.get('user_id') or session.get('admin_id') %}
+            <a class="nav-login" href="{{ url_for('logout') }}">LOG OUT</a>
+        {% else %}
+            <a class="nav-login" href="{{ url_for('login') }}">LOG IN</a>
+            <a class="button button-small" href="{{ url_for('register') }}">JOIN BORROWBUDDY</a>
+        {% endif %}
+    </div>
+</header>
