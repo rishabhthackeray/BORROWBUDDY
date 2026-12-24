@@ -1,0 +1,254 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>BorrowBuddy | Explore</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/brand-nav.css') }}">
+</head>
+
+<body class="explore-page">
+
+    <!-- NAVIGATION BAR -->
+    {% include 'partials/navbar.html' %}
+
+
+    <!-- MAIN CONTENT -->
+    <main class="explore-container">
+
+        <!-- PAGE INTRO -->
+        <section class="explore-heading">
+
+            <span class="explore-eyebrow">
+                YOUR CAMPUS MARKETPLACE
+            </span>
+
+            <h1>Explore Campus Items<span>.</span></h1>
+
+            <p>
+                Discover, borrow and share useful resources
+                with your fellow students.
+            </p>
+
+        </section>
+
+
+        <!-- SEARCH SECTION -->
+        <section class="explore-search-section">
+
+            <form method="GET"
+                  action="{{ url_for('explore') }}"
+                  class="explore-search">
+
+                <div class="explore-search-input">
+
+                    <span class="search-icon">⌕</span>
+
+                    <input
+                        type="text"
+                        name="q"
+                        placeholder="Search books, calculators, lab coats..."
+                        value="{{ search }}"
+                    >
+
+                </div>
+
+
+                <select name="category">
+
+                    <option value="">All Categories</option>
+
+                    {% for cat in [
+                        "Books",
+                        "Electronics",
+                        "Stationery",
+                        "Sports",
+                        "Other"
+                    ] %}
+
+                        <option value="{{ cat }}"
+                            {% if selected_category == cat %}
+                                selected
+                            {% endif %}>
+                            {{ cat }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+
+                <button type="submit">
+                    Search
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <!-- ITEM SECTION -->
+        <section class="explore-results">
+
+            <div class="results-heading">
+
+                <div>
+                    <span class="explore-eyebrow">
+                        CAMPUS COLLECTION
+                    </span>
+
+                    <h2>Available Items</h2>
+                </div>
+
+                <span class="results-count">
+                    {{ items|length }} items found
+                </span>
+
+            </div>
+
+
+            <div class="explore-item-grid">
+
+                {% for item in items %}
+
+                    <article class="explore-item-card">
+
+                        <!-- CATEGORY VISUAL -->
+                        <div class="item-visual">
+
+                            {% if item.category == "Books" %}
+                                <span>📚</span>
+
+                            {% elif item.category == "Electronics" %}
+                                <span>💻</span>
+
+                            {% elif item.category == "Stationery" %}
+                                <span>✏️</span>
+
+                            {% elif item.category == "Sports" %}
+                                <span>🏀</span>
+
+                            {% else %}
+                                <span>🎒</span>
+
+                            {% endif %}
+
+                            <span class="item-category-tag">
+                                {{ item.category }}
+                            </span>
+
+                        </div>
+
+
+                        <!-- ITEM DETAILS -->
+                        <div class="explore-item-details">
+
+                            <h3>{{ item.title }}</h3>
+
+                            <p class="item-description">
+                                {{ item.description }}
+                            </p>
+
+                            <div class="item-meta">
+
+                                <span>
+                                    <strong>Condition</strong>
+                                    {{ item.item_condition }}
+                                </span>
+
+                                <span>
+                                    <strong>Listed by</strong>
+                                    {{ item.owner_name }}
+                                </span>
+
+                            </div>
+
+                            <div class="item-card-footer">
+
+                                <span class="available-status">
+                                    <span class="status-dot"></span>
+                                    {{ item.availability }}
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                {% else %}
+
+                    <!-- EMPTY STATE -->
+                    <div class="explore-empty-state">
+
+                        <div class="empty-illustration">
+                            <span>📦</span>
+                        </div>
+
+                        <h2>No items available yet</h2>
+
+                        <p>
+                            Looks like there are no matching items right now.
+                            Try another search or be the first to share something!
+                        </p>
+
+                        <a href="{{ url_for('add_item') }}"
+                           class="empty-action">
+                            + List an Item
+                        </a>
+
+                        {% if search or selected_category %}
+                            <a href="{{ url_for('explore') }}"
+                               class="clear-search">
+                                Clear filters
+                            </a>
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+
+        <!-- BOTTOM CTA -->
+        <section class="explore-cta">
+
+            <div>
+                <span class="explore-eyebrow">
+                    SHARE MORE. WASTE LESS.
+                </span>
+
+                <h2>Have something to lend?</h2>
+
+                <p>
+                    Help another student by listing your unused resources.
+                </p>
+            </div>
+
+            <a href="{{ url_for('add_item') }}">
+                List Your Item →
+            </a>
+
+        </section>
+
+    </main>
+
+
+    <footer class="site-footer">
+        <span>© BorrowBuddy 2026</span>
+        <span>Built for students, powered by sharing.</span>
+    </footer>
+
+</body>
+</html>

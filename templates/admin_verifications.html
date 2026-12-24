@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BorrowBuddy | Student ID Verification</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/brand-nav.css') }}">
+  <style>
+    .admin-wrap{max-width:1100px;margin:48px auto;padding:0 20px;color:#343536}
+    .admin-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+    .admin-table{width:100%;border-collapse:collapse;background:#fff9e9;border-radius:14px;overflow:hidden;margin-top:24px}
+    .admin-table th,.admin-table td{padding:13px;text-align:left;border-bottom:1px solid #e8d7a9;font-size:14px}
+    .admin-table th{color:#6f283d}
+    .admin-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .admin-actions form{margin:0}.admin-actions button{padding:8px 12px;border:0;border-radius:8px;cursor:pointer;background:#6f283d;color:#fff}
+    .admin-actions .reject{background:#8b7777}.admin-stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+    .admin-stat{background:#fff9e9;border:1px solid #e8d7a9;border-radius:12px;padding:14px 18px}
+    .admin-stat strong{display:block;font-size:24px;color:#6f283d}
+    .admin-empty{padding:24px;background:#fff9e9;border-radius:12px;margin-top:20px}
+    a{color:#6f283d}
+  </style>
+</head>
+<body>
+  <main class="admin-wrap">
+    <div class="admin-top"><div><p class="eyebrow">BORROWBUDDY · ADMIN</p><h1>Student verification</h1><p>Review submitted college ID cards and approve eligible student accounts.</p></div>{% if session.get('admin_id') %}<a href="{{ url_for('logout') }}">LOG OUT</a>{% endif %}</div>
+    <div class="admin-stats">
+      <div class="admin-stat"><strong>{{ pending_users|length }}</strong>Pending review</div>
+      <div class="admin-stat"><strong>{{ verified_count }}</strong>Verified students</div>
+      <div class="admin-stat"><strong>{{ rejected_count }}</strong>Rejected</div>
+    </div>
+    {% with messages = get_flashed_messages() %}{% if messages %}{% for message in messages %}<p class="flash-message">{{ message }}</p>{% endfor %}{% endif %}{% endwith %}
+    {% if pending_users %}
+      <div style="overflow-x:auto"><table class="admin-table"><thead><tr><th>Student</th><th>College / Branch</th><th>Batch</th><th>Roll / ID</th><th>Email</th><th>Actions</th></tr></thead><tbody>
+      {% for student in pending_users %}<tr>
+        <td>{{ student.name }}</td><td>{{ student.college_name }}<br>{{ student.branch }}</td><td>{{ student.year }}</td>
+        <td>{{ student.roll or '—' }}<br>{{ student.student_id_number or '—' }}</td><td>{{ student.email }}</td>
+        <td><div class="admin-actions"><a href="{{ url_for('view_student_id', user_id=student.id) }}" target="_blank" rel="noopener">View ID</a>
+          <form method="POST" action="{{ url_for('approve_student', user_id=student.id) }}"><button type="submit">Approve</button></form>
+          <form method="POST" action="{{ url_for('reject_student', user_id=student.id) }}"><button class="reject" type="submit">Reject</button></form></div></td>
+      </tr>{% endfor %}</tbody></table></div>
+    {% else %}<p class="admin-empty">There are no student ID submissions waiting for review.</p>{% endif %}
+    <p style="margin-top:24px"><a href="{{ url_for('home') }}">← Back to website</a></p>
+  </main>
+</body></html>

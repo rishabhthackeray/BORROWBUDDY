@@ -1,0 +1,2320 @@
+
+# ============================================================
+# BORROWBUDDY - MAIN FLASK APPLICATION
+# Department of Information Technology | FY 2026-27
+# Student Verification Integrated Version
+# ============================================================
+
+# 1. IMPORTS
+# ============================================================
+
+import os
+import re
+import sqlite3
+import smtplib
+import secrets
+import click
+
+from pathlib import Path
+from functools import wraps
+from email.message import EmailMessage
+from datetime import datetime, timedelta
+from uuid import uuid4
+
+from dotenv import load_dotenv
+
+from itsdangerous import (
+    URLSafeTimedSerializer,
+    BadSignature,
+    SignatureExpired
+)
+
+from flask import (
+    Flask,
+    render_template,
+    request,
+    redirect,
+    url_for,
+    flash,
+    session,
+    abort,
+    send_from_directory
+)
+
+from werkzeug.security import (
+    generate_password_hash,
+    check_password_hash
+)
+
+from werkzeug.utils import secure_filename
+
+
+# ============================================================
+# 2. CONFIGURATION
+# ============================================================
+
+BASE_DIR = Path(__file__).resolve().parent
+
+load_dotenv(BASE_DIR / ".env")
+
+app = Flask(__name__)
+
+app.secret_key = os.environ.get(
+    "SECRET_KEY",
+    "borrowbuddy-development-key-change-before-deployment"
+)
+
+app.config["MAX_CONTENT_LENGTH"] = 3 * 1024 * 1024
+
+DATABASE = BASE_DIR / "database.db"
+
+PRIVATE_UPLOAD_FOLDER = BASE_DIR / "private_uploads"
+
+PRIVATE_UPLOAD_FOLDER.mkdir(
+    parents=True,
+    exist_ok=True
+)
+
+ALLOWED_EXTENSIONS = {
+    "jpg", "jpeg", "png", "webp"
+}
+
+OTP_EXPIRY_MINUTES = 10
+
+MAX_OTP_ATTEMPTS = 5
+
+
+# ============================================================
+# 3. CONSTANTS
+# ============================================================
+
+YEAR_OPTIONS = [
+    f"{year}-{year + 4}"
+    for year in range(2026, 2021, -1)
+]
+
+BRANCH_OPTIONS = [
+    "IT",
+    "AIML",
+    "CSE",
+    "ENTC",
+    "OTHER"
+]
+
+CATEGORY_OPTIONS = [
+    "Books",
+    "Electronics",
+    "Stationery",
+    "Sports",
+    "Other"
+]
+
+CONDITION_OPTIONS = [
+    "New",
+    "Like New",
+    "Good",
+    "Fair"
+]
+
+COLLEGE_NAME = os.environ.get(
+    "COLLEGE_NAME",
+    "Vishwakarma Institute of Technology"
+)
+
+ADMIN_EMAILS = {
+    email.strip().lower()
+    for email in os.environ.get(
+        "ADMIN_EMAILS", ""
+    ).split(",")
+    if email.strip()
+}
+
+
+# ============================================================
+# 4. DATABASE CONNECTION
+# ============================================================
+
+def get_db():
+
+    conn = sqlite3.connect(
+        str(DATABASE),
+        timeout=10
+    )
+
+    conn.row_factory = sqlite3.Row
+
+    conn.execute("PRAGMA foreign_keys = ON")
+
+    return conn
+
+
+# ============================================================
+# 5. DATABASE INITIALIZATION AND MIGRATION
+# ============================================================
+
+def create_table():
+
+    conn = get_db()
+
+    try:
+
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS users (
+
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+                name TEXT NOT NULL,
+
+                email TEXT NOT NULL
+                    COLLATE NOCASE UNIQUE,
+
+                branch TEXT NOT NULL DEFAULT 'Unspecified',
+
+                year TEXT NOT NULL DEFAULT 'Unspecified',
+
+                roll TEXT NOT NULL,
+
+                password TEXT NOT NULL,
+
+                UNIQUE(branch, roll)
+            )
+        """)
+
+        conn.execute("""
+        CREATE TABLE IF NOT EXISTS admins (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        email TEXT NOT NULL COLLATE NOCASE UNIQUE,
+        password TEXT NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+        """)
+
+        # Existing database migration
+        columns = {
+            row["name"]
+            for row in conn.execute(
+                "PRAGMA table_info(users)"
+            ).fetchall()
+        }
+
+        new_columns = {
+
+            "college_name": "TEXT",
+
+            "student_id_number": "TEXT",
+
+            "id_card_path": "TEXT",
+
+            "email_verified": "INTEGER NOT NULL DEFAULT 0",
+
+            "verification_status":
+                "TEXT NOT NULL DEFAULT 'pending'",
+
+            "verified_at": "TEXT",
+
+            "otp_hash": "TEXT",
+
+            "otp_expiry": "TEXT",
+
+            "otp_attempts": "INTEGER NOT NULL DEFAULT 0",
+
+            "otp_last_sent": "TEXT",
+            "login_otp_hash": "TEXT",
+            "login_otp_expiry": "TEXT",
+            "login_otp_attempts": "INTEGER NOT NULL DEFAULT 0",
+            "login_otp_last_sent": "TEXT"
+
+        }
+
+        for column, definition in new_columns.items():
+
+            if column not in columns:
+
+                conn.execute(f"""
+                    ALTER TABLE users
+                    ADD COLUMN {column} {definition}
+                """)
+
+        # Student ID number uniqueness
+        conn.execute("""
+            CREATE UNIQUE INDEX IF NOT EXISTS
+            idx_users_student_id
+            ON users(student_id_number)
+            WHERE student_id_number IS NOT NULL
+            AND student_id_number != ''
+        """)
+
+        # Items table
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS items (
+
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+                owner_id INTEGER NOT NULL,
+
+                title TEXT NOT NULL,
+
+                category TEXT NOT NULL,
+
+                description TEXT NOT NULL,
+
+                item_condition TEXT NOT NULL DEFAULT 'Good',
+
+                availability TEXT NOT NULL DEFAULT 'Available',
+
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+                FOREIGN KEY (owner_id)
+                    REFERENCES users(id)
+            )
+        """)
+
+        item_columns = {
+            row["name"]
+            for row in conn.execute(
+                "PRAGMA table_info(items)"
+            ).fetchall()
+        }
+
+        if "item_condition" not in item_columns:
+
+            conn.execute("""
+                ALTER TABLE items
+                ADD COLUMN item_condition
+                TEXT NOT NULL DEFAULT 'Good'
+            """)
+
+        if "availability" not in item_columns:
+
+            conn.execute("""
+                ALTER TABLE items
+                ADD COLUMN availability
+                TEXT NOT NULL DEFAULT 'Available'
+            """)
+
+        if "created_at" not in item_columns:
+
+            conn.execute("""
+                ALTER TABLE items
+                ADD COLUMN created_at TEXT
+            """)
+
+            conn.execute("""
+                UPDATE items
+                SET created_at = CURRENT_TIMESTAMP
+                WHERE created_at IS NULL
+            """)
+
+        # Indexes
+        conn.execute("""
+            CREATE INDEX IF NOT EXISTS
+            idx_items_availability
+            ON items(availability)
+        """)
+
+        conn.execute("""
+            CREATE INDEX IF NOT EXISTS
+            idx_items_owner
+            ON items(owner_id)
+        """)
+
+        conn.execute("""
+            CREATE INDEX IF NOT EXISTS
+            idx_users_email
+            ON users(email)
+        """)
+
+        conn.commit()
+
+    except Exception:
+
+        conn.rollback()
+
+        raise
+
+    finally:
+
+        conn.close()
+
+
+# ============================================================
+# 6. EMAIL CONFIGURATION
+# ============================================================
+
+def send_email(recipient, subject, body):
+
+    host = os.environ.get("MAIL_SERVER")
+
+    username = os.environ.get("MAIL_USERNAME")
+
+    password = os.environ.get(
+        "MAIL_PASSWORD", ""
+    ).replace(" ", "")
+
+    sender = os.environ.get(
+        "MAIL_DEFAULT_SENDER",
+        username or ""
+    )
+
+    port = int(
+        os.environ.get("MAIL_PORT", "587")
+    )
+
+    if not all([
+        host,
+        username,
+        password,
+        sender
+    ]):
+
+        raise ValueError(
+            "Email configuration is missing in .env"
+        )
+
+    msg = EmailMessage()
+
+    msg["Subject"] = subject
+
+    msg["From"] = sender
+
+    msg["To"] = recipient
+
+    msg.set_content(body)
+
+    with smtplib.SMTP(
+        host,
+        port,
+        timeout=20
+    ) as smtp:
+
+        smtp.ehlo()
+
+        smtp.starttls()
+
+        smtp.login(
+            username,
+            password
+        )
+
+        smtp.send_message(msg)
+
+
+# ============================================================
+# 7. PASSWORD RESET CONFIGURATION
+# ============================================================
+
+def reset_serializer():
+
+    return URLSafeTimedSerializer(
+        app.secret_key,
+        salt="borrowbuddy-password-reset"
+    )
+
+
+# ============================================================
+# 8. SEND PASSWORD RESET EMAIL
+# ============================================================
+
+def send_reset_email(recipient, reset_url):
+
+    send_email(
+        recipient,
+        "BorrowBuddy - Password Reset",
+        f"""
+Hello,
+
+We received a request to reset your BorrowBuddy password.
+
+Use the link below:
+
+{reset_url}
+
+This link expires in 30 minutes.
+
+If you did not request this, ignore this email.
+
+Regards,
+BorrowBuddy Team
+"""
+    )
+
+
+# ============================================================
+# 9. STUDENT EMAIL OTP SYSTEM
+# ============================================================
+
+def send_student_otp(user_id, email):
+
+    conn = get_db()
+
+    try:
+
+        user = conn.execute("""
+            SELECT otp_last_sent
+            FROM users
+            WHERE id = ?
+        """, (user_id,)).fetchone()
+
+        if user and user["otp_last_sent"]:
+
+            last_sent = datetime.fromisoformat(
+                user["otp_last_sent"]
+            )
+
+            if datetime.utcnow() - last_sent < timedelta(seconds=60):
+
+                return False, "Please wait 60 seconds before requesting another OTP."
+
+        otp = str(
+            secrets.randbelow(900000) + 100000
+        )
+
+        otp_hash = generate_password_hash(
+        otp,
+        method="pbkdf2:sha256",
+        salt_length=16
+)
+
+        expiry = (
+            datetime.utcnow()
+            + timedelta(minutes=OTP_EXPIRY_MINUTES)
+        ).isoformat()
+
+        sent_at = datetime.utcnow().isoformat()
+
+        send_email(
+            email,
+            "BorrowBuddy - Student Email Verification",
+            f"""
+Hello,
+
+Your BorrowBuddy email verification OTP is:
+
+{otp}
+
+This OTP expires in 10 minutes.
+
+Do not share this OTP with anyone.
+
+Regards,
+BorrowBuddy Team
+"""
+        )
+
+        conn.execute("""
+            UPDATE users
+
+            SET
+                otp_hash = ?,
+                otp_expiry = ?,
+                otp_attempts = 0,
+                otp_last_sent = ?
+
+            WHERE id = ?
+        """, (
+            otp_hash,
+            expiry,
+            sent_at,
+            user_id
+        ))
+
+        conn.commit()
+
+        return True, "OTP sent successfully."
+
+    finally:
+
+        conn.close()
+
+
+def send_login_otp(user_id, email):
+    """Generate and email a separate OTP for student login."""
+    conn = get_db()
+    try:
+        user = conn.execute(
+            "SELECT login_otp_last_sent FROM users WHERE id = ?",
+            (user_id,)
+        ).fetchone()
+
+        if user and user["login_otp_last_sent"]:
+            last_sent = datetime.fromisoformat(user["login_otp_last_sent"])
+            if datetime.utcnow() - last_sent < timedelta(seconds=60):
+                return False, "Please wait 60 seconds before requesting another login OTP."
+
+        otp = str(secrets.randbelow(900000) + 100000)
+        otp_hash = generate_password_hash(
+            otp, method="pbkdf2:sha256", salt_length=16
+        )
+        sent_at = datetime.utcnow()
+        expiry = (sent_at + timedelta(minutes=OTP_EXPIRY_MINUTES)).isoformat()
+
+        send_email(
+            email,
+            "BorrowBuddy - Login Verification OTP",
+            f"""Hello,
+
+Your BorrowBuddy login OTP is:
+
+{otp}
+
+This OTP expires in {OTP_EXPIRY_MINUTES} minutes.
+Do not share this OTP with anyone.
+
+Regards,
+BorrowBuddy Team
+"""
+        )
+
+        conn.execute("""
+            UPDATE users
+            SET login_otp_hash = ?,
+                login_otp_expiry = ?,
+                login_otp_attempts = 0,
+                login_otp_last_sent = ?
+            WHERE id = ?
+        """, (otp_hash, expiry, sent_at.isoformat(), user_id))
+        conn.commit()
+        return True, "Login OTP sent to your registered email address."
+    finally:
+        conn.close()
+
+
+# ============================================================
+# 10. LOGIN REQUIRED DECORATOR
+# ============================================================
+
+def login_required(route_function):
+
+    @wraps(route_function)
+    def wrapper(*args, **kwargs):
+
+        if "user_id" not in session:
+
+            flash("Please login first.")
+
+            return redirect(
+                url_for("login")
+            )
+
+        return route_function(*args, **kwargs)
+
+    return wrapper
+
+
+# ============================================================
+# 11. VERIFIED STUDENT DECORATOR
+# ============================================================
+
+def student_verified_required(route_function):
+
+    @wraps(route_function)
+    @login_required
+    def wrapper(*args, **kwargs):
+
+        conn = get_db()
+
+        try:
+
+            user = conn.execute("""
+                SELECT
+                    email_verified,
+                    verification_status
+
+                FROM users
+
+                WHERE id = ?
+            """, (
+                session["user_id"],
+            )).fetchone()
+
+        finally:
+
+            conn.close()
+
+        if not user:
+
+            session.clear()
+
+            return redirect(url_for("login"))
+
+        if not user["email_verified"]:
+
+            flash("Please verify your college email first.")
+
+            return redirect(
+                url_for("verify_student")
+            )
+
+        if user["verification_status"] != "verified":
+
+            flash(
+                "Your student verification is awaiting admin approval."
+            )
+
+            return redirect(
+                url_for("verification_status")
+            )
+
+        return route_function(*args, **kwargs)
+
+    return wrapper
+
+
+# ============================================================
+# 12. ADMIN REQUIRED DECORATOR
+# ============================================================
+
+def admin_required(route_function):
+
+    @wraps(route_function)
+    def wrapper(*args, **kwargs):
+
+        if "admin_id" not in session:
+            return redirect(url_for("admin_login"))
+
+        conn = get_db()
+
+        try:
+            admin = conn.execute(
+                "SELECT id FROM admins WHERE id = ?",
+                (session["admin_id"],)
+            ).fetchone()
+        finally:
+            conn.close()
+
+        if not admin:
+            session.clear()
+            return redirect(url_for("admin_login"))
+
+        return route_function(*args, **kwargs)
+
+    return wrapper
+
+# ============================================================
+# 13. FILE VALIDATION
+# ============================================================
+
+def allowed_file(filename):
+
+    return (
+        "." in filename
+        and filename.rsplit(".", 1)[1].lower()
+        in ALLOWED_EXTENSIONS
+    )
+
+
+def save_student_id(file):
+
+    if not file or not file.filename:
+
+        return None
+
+    if not allowed_file(file.filename):
+
+        raise ValueError(
+            "Only JPG, JPEG, PNG and WEBP files are allowed."
+        )
+
+    extension = file.filename.rsplit(
+        ".", 1
+    )[1].lower()
+
+    filename = secure_filename(
+        f"{uuid4().hex}.{extension}"
+    )
+
+    file.save(
+        PRIVATE_UPLOAD_FOLDER / filename
+    )
+
+    return filename
+
+
+# ============================================================
+# 14. HOME PAGE
+# ============================================================
+
+@app.route("/")
+def home():
+
+    conn = get_db()
+
+    try:
+
+        stats = conn.execute("""
+
+            SELECT
+
+                COUNT(*) AS available_items,
+
+                SUM(
+                    CASE
+                        WHEN owner_id = ?
+                        THEN 1
+                        ELSE 0
+                    END
+                ) AS my_listings
+
+            FROM items
+
+            WHERE availability = 'Available'
+
+        """, (
+            session.get("user_id", -1),
+        )).fetchone()
+
+        recent_items = conn.execute("""
+
+            SELECT
+                items.*,
+                users.name AS owner_name
+
+            FROM items
+
+            JOIN users
+                ON items.owner_id = users.id
+
+            WHERE items.availability = 'Available'
+
+            ORDER BY items.created_at DESC
+
+            LIMIT 6
+
+        """).fetchall()
+
+    finally:
+
+        conn.close()
+
+    return render_template(
+
+        "index.html",
+
+        available_items=stats["available_items"] or 0,
+
+        my_listings=stats["my_listings"] or 0,
+
+        recent_items=recent_items
+
+    )
+
+
+# ============================================================
+# 15. STUDENT REGISTRATION
+# ============================================================
+
+@app.route("/register", methods=["GET", "POST"])
+def register():
+
+    if request.method == "POST":
+
+        name = " ".join(
+            request.form.get("name", "").split()
+        )
+
+        email = request.form.get(
+            "email", ""
+        ).strip().lower()
+
+        branch = request.form.get(
+            "branch", ""
+        ).strip().upper()
+
+        year = request.form.get(
+            "year", ""
+        ).strip()
+
+        roll = request.form.get(
+            "roll", ""
+        ).strip().upper()
+
+        college_name = request.form.get(
+            "college_name", COLLEGE_NAME
+        ).strip()
+
+        student_id_number = request.form.get(
+            "student_id_number", ""
+        ).strip().upper()
+
+        password = request.form.get(
+            "password", ""
+        )
+
+        confirm_password = request.form.get(
+            "confirm_password", ""
+        )
+
+        id_card = request.files.get(
+            "student_id_card"
+        )
+
+        if not all([
+            name,
+            email,
+            branch,
+            year,
+            roll,
+            college_name,
+            student_id_number,
+            password,
+            confirm_password
+        ]):
+
+            flash("Please fill all required fields.")
+
+            return redirect(url_for("register"))
+
+        if len(name) > 100 or len(college_name) > 150:
+
+            flash("Name or college name is too long.")
+
+            return redirect(url_for("register"))
+
+        if len(email) > 254 or not re.fullmatch(
+            r"[^\s@]+@[^\s@]+\.[^\s@]+",
+            email
+        ):
+
+            flash("Please enter a valid email address.")
+
+            return redirect(url_for("register"))
+
+        if branch not in BRANCH_OPTIONS:
+
+            flash("Please select a valid branch.")
+
+            return redirect(url_for("register"))
+
+        if year not in YEAR_OPTIONS:
+
+            flash("Please select a valid academic batch.")
+
+            return redirect(url_for("register"))
+
+        if len(roll) > 30 or len(student_id_number) > 50:
+
+            flash("Invalid roll number or student ID number.")
+
+            return redirect(url_for("register"))
+
+        if password != confirm_password:
+
+            flash("Passwords do not match.")
+
+            return redirect(url_for("register"))
+
+        if len(password) < 8:
+
+            flash("Password must contain at least 8 characters.")
+
+            return redirect(url_for("register"))
+
+        if not id_card or not id_card.filename:
+
+            flash("Please upload your college ID card.")
+
+            return redirect(url_for("register"))
+
+        if not allowed_file(id_card.filename):
+
+            flash("Upload a JPG, JPEG, PNG or WEBP ID card.")
+
+            return redirect(url_for("register"))
+
+        conn = get_db()
+
+        saved_file = None
+
+        try:
+
+            existing_email = conn.execute("""
+                SELECT id FROM users
+                WHERE email = ? COLLATE NOCASE
+            """, (email,)).fetchone()
+
+            if existing_email:
+
+                flash("This email is already registered.")
+
+                return redirect(url_for("register"))
+
+            existing_roll = conn.execute("""
+                SELECT id FROM users
+                WHERE branch = ? COLLATE NOCASE
+                AND roll = ? COLLATE NOCASE
+            """, (
+                branch,
+                roll
+            )).fetchone()
+
+            if existing_roll:
+
+                flash(
+                    f"Roll number {roll} is already registered in {branch}."
+                )
+
+                return redirect(url_for("register"))
+
+            existing_student_id = conn.execute("""
+                SELECT id FROM users
+                WHERE student_id_number = ? COLLATE NOCASE
+            """, (
+                student_id_number,
+            )).fetchone()
+
+            if existing_student_id:
+
+                flash("This student ID number is already registered.")
+
+                return redirect(url_for("register"))
+
+            saved_file = save_student_id(id_card)
+
+            cursor = conn.execute("""
+
+                INSERT INTO users
+                (
+                    name,
+                    email,
+                    branch,
+                    year,
+                    roll,
+                    password,
+                    college_name,
+                    student_id_number,
+                    id_card_path,
+                    email_verified,
+                    verification_status
+                )
+
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 'pending')
+
+            """, (
+
+                name,
+                email,
+                branch,
+                year,
+                roll,
+
+                generate_password_hash(
+                    password,
+                    method="pbkdf2:sha256"
+                ),
+
+                college_name,
+                student_id_number,
+                saved_file
+
+            ))
+
+            user_id = cursor.lastrowid
+
+            conn.commit()
+
+            success, message = send_student_otp(
+                user_id,
+                email
+            )
+
+            if not success:
+
+                flash(message)
+
+                return redirect(url_for("login"))
+
+            session.clear()
+
+            session["user_id"] = user_id
+
+            session["user_name"] = name
+
+            flash("Account created! Verify your email using the OTP.")
+
+            return redirect(
+                url_for("verify_student")
+            )
+
+        except sqlite3.IntegrityError:
+
+            conn.rollback()
+
+            if saved_file:
+
+                (PRIVATE_UPLOAD_FOLDER / saved_file).unlink(
+                    missing_ok=True
+                )
+
+            flash(
+                "This email, student ID or branch and roll number "
+                "is already registered."
+            )
+
+            return redirect(url_for("register"))
+
+        except Exception:
+
+            conn.rollback()
+
+            if saved_file:
+
+                (PRIVATE_UPLOAD_FOLDER / saved_file).unlink(
+                    missing_ok=True
+                )
+
+            app.logger.exception(
+                "Registration failed."
+            )
+
+            flash(
+                "Unable to complete registration. "
+                "Please check email configuration and try again."
+            )
+
+            return redirect(url_for("register"))
+
+        finally:
+
+            conn.close()
+
+    return render_template(
+        "register.html",
+        year_options=YEAR_OPTIONS,
+        branch_options=BRANCH_OPTIONS,
+        college_name=COLLEGE_NAME
+    )
+
+
+# ============================================================
+# 16. STUDENT EMAIL VERIFICATION
+# ============================================================
+
+@app.route("/verify-student", methods=["GET", "POST"])
+@login_required
+def verify_student():
+
+    conn = get_db()
+
+    try:
+
+        user = conn.execute("""
+            SELECT
+                id,
+                name,
+                email,
+                email_verified,
+                verification_status
+
+            FROM users
+
+            WHERE id = ?
+        """, (
+            session["user_id"],
+        )).fetchone()
+
+    finally:
+
+        conn.close()
+
+    if not user:
+
+        session.clear()
+
+        return redirect(url_for("login"))
+
+    if user["email_verified"]:
+
+        return redirect(
+            url_for("verification_status")
+        )
+
+    if request.method == "POST":
+
+        otp = request.form.get(
+            "otp", ""
+        ).strip()
+
+        if not re.fullmatch(r"\d{6}", otp):
+
+            flash("Enter a valid six-digit OTP.")
+
+            return redirect(url_for("verify_student"))
+
+        conn = get_db()
+
+        try:
+
+            record = conn.execute("""
+                SELECT
+                    otp_hash,
+                    otp_expiry,
+                    otp_attempts
+
+                FROM users
+
+                WHERE id = ?
+            """, (
+                session["user_id"],
+            )).fetchone()
+
+            if not record or not record["otp_hash"]:
+
+                flash("Please request a new OTP.")
+
+                return redirect(url_for("verify_student"))
+
+            if record["otp_attempts"] >= MAX_OTP_ATTEMPTS:
+
+                conn.execute("""
+                    UPDATE users
+                    SET otp_hash = NULL,
+                        otp_expiry = NULL
+                    WHERE id = ?
+                """, (
+                    session["user_id"],
+                ))
+
+                conn.commit()
+
+                flash("Too many incorrect attempts. Request a new OTP.")
+
+                return redirect(url_for("verify_student"))
+
+            expiry = datetime.fromisoformat(
+                record["otp_expiry"]
+            )
+
+            if datetime.utcnow() > expiry:
+
+                flash("OTP expired. Please request a new one.")
+
+                return redirect(url_for("verify_student"))
+
+            if not check_password_hash(
+                record["otp_hash"],
+                otp
+            ):
+
+                conn.execute("""
+                    UPDATE users
+                    SET otp_attempts = otp_attempts + 1
+                    WHERE id = ?
+                """, (
+                    session["user_id"],
+                ))
+
+                conn.commit()
+
+                flash("Incorrect OTP.")
+
+                return redirect(url_for("verify_student"))
+
+            conn.execute("""
+                UPDATE users
+
+                SET
+                    email_verified = 1,
+                    otp_hash = NULL,
+                    otp_expiry = NULL,
+                    otp_attempts = 0,
+                    verification_status = 'pending'
+
+                WHERE id = ?
+            """, (
+                session["user_id"],
+            ))
+
+            conn.commit()
+
+            flash(
+                "Email verified! Your ID card is now awaiting admin approval."
+            )
+
+            return redirect(
+                url_for("verification_status")
+            )
+
+        finally:
+
+            conn.close()
+
+    return render_template(
+        "verify_email.html",
+        user=user
+    )
+
+
+# ============================================================
+# 17. RESEND OTP
+# ============================================================
+
+@app.route("/resend-otp", methods=["POST"])
+@login_required
+def resend_otp():
+
+    conn = get_db()
+
+    try:
+
+        user = conn.execute("""
+            SELECT id, email, email_verified
+            FROM users
+            WHERE id = ?
+        """, (
+            session["user_id"],
+        )).fetchone()
+
+    finally:
+
+        conn.close()
+
+    if not user:
+
+        return redirect(url_for("login"))
+
+    if user["email_verified"]:
+
+        return redirect(
+            url_for("verification_status")
+        )
+
+    try:
+
+        success, message = send_student_otp(
+            user["id"],
+            user["email"]
+        )
+
+        flash(message)
+
+    except Exception:
+
+        app.logger.exception("OTP resend failed.")
+
+        flash("Unable to send OTP. Please try again later.")
+
+    return redirect(
+        url_for("verify_student")
+    )
+
+
+# ============================================================
+# 18. VERIFICATION STATUS
+# ============================================================
+
+@app.route("/verification-status")
+@login_required
+def verification_status():
+
+    conn = get_db()
+
+    try:
+
+        user = conn.execute("""
+            SELECT
+                name,
+                email,
+                email_verified,
+                verification_status
+
+            FROM users
+
+            WHERE id = ?
+        """, (
+            session["user_id"],
+        )).fetchone()
+
+    finally:
+
+        conn.close()
+
+    if not user:
+
+        session.clear()
+
+        return redirect(url_for("login"))
+
+    return render_template(
+        "verification_status.html",
+        user=user
+    )
+
+
+# ============================================================
+# 19. ADMIN VERIFICATION DASHBOARD
+# ============================================================
+
+@app.route("/admin/verifications")
+@admin_required
+def admin_verifications():
+
+    conn = get_db()
+
+    try:
+
+        pending_users = conn.execute("""
+            SELECT
+                id,
+                name,
+                email,
+                college_name,
+                branch,
+                year,
+                roll,
+                student_id_number,
+                email_verified
+
+            FROM users
+
+            WHERE verification_status = 'pending'
+            AND email_verified = 1
+
+            ORDER BY id DESC
+        """).fetchall()
+
+        verified_count = conn.execute("""
+            SELECT COUNT(*) AS total
+            FROM users
+            WHERE verification_status = 'verified'
+        """).fetchone()["total"]
+
+        rejected_count = conn.execute("""
+            SELECT COUNT(*) AS total
+            FROM users
+            WHERE verification_status = 'rejected'
+        """).fetchone()["total"]
+
+    finally:
+
+        conn.close()
+
+    return render_template(
+        "admin_verifications.html",
+        pending_users=pending_users,
+        verified_count=verified_count,
+        rejected_count=rejected_count
+    )
+
+
+# ============================================================
+# 20. ADMIN VIEW STUDENT ID CARD
+# ============================================================
+
+@app.route("/admin/student-id/<int:user_id>")
+@admin_required
+def view_student_id(user_id):
+
+    conn = get_db()
+
+    try:
+
+        user = conn.execute("""
+            SELECT id_card_path
+            FROM users
+            WHERE id = ?
+        """, (
+            user_id,
+        )).fetchone()
+
+    finally:
+
+        conn.close()
+
+    if not user or not user["id_card_path"]:
+
+        abort(404)
+
+    return send_from_directory(
+        PRIVATE_UPLOAD_FOLDER,
+        user["id_card_path"],
+        as_attachment=False
+    )
+
+
+# ============================================================
+# 21. ADMIN APPROVE STUDENT
+# ============================================================
+
+@app.route(
+    "/admin/approve-student/<int:user_id>",
+    methods=["POST"]
+)
+@admin_required
+def approve_student(user_id):
+
+    conn = get_db()
+
+    try:
+
+        user = conn.execute("""
+            SELECT email_verified, verification_status
+            FROM users
+            WHERE id = ?
+        """, (
+            user_id,
+        )).fetchone()
+
+        if not user:
+
+            abort(404)
+
+        if not user["email_verified"]:
+
+            flash("Student must verify their email first.")
+
+            return redirect(url_for("admin_verifications"))
+
+        if user["verification_status"] != "pending":
+
+            flash("This application has already been processed.")
+
+            return redirect(url_for("admin_verifications"))
+
+        conn.execute("""
+            UPDATE users
+
+            SET
+                verification_status = 'verified',
+                verified_at = ?
+
+            WHERE id = ?
+        """, (
+            datetime.utcnow().isoformat(),
+            user_id
+        ))
+
+        conn.commit()
+
+        flash("Student successfully verified!")
+
+    finally:
+
+        conn.close()
+
+    return redirect(
+        url_for("admin_verifications")
+    )
+
+
+# ============================================================
+# 22. ADMIN REJECT STUDENT
+# ============================================================
+
+@app.route(
+    "/admin/reject-student/<int:user_id>",
+    methods=["POST"]
+)
+@admin_required
+def reject_student(user_id):
+
+    conn = get_db()
+
+    try:
+
+        user = conn.execute("""
+            SELECT verification_status
+            FROM users
+            WHERE id = ?
+        """, (
+            user_id,
+        )).fetchone()
+
+        if not user:
+
+            abort(404)
+
+        if user["verification_status"] != "pending":
+
+            flash("This application has already been processed.")
+
+            return redirect(url_for("admin_verifications"))
+
+        conn.execute("""
+            UPDATE users
+
+            SET verification_status = 'rejected'
+
+            WHERE id = ?
+        """, (
+            user_id,
+        ))
+
+        conn.commit()
+
+        flash("Student verification rejected.")
+
+    finally:
+
+        conn.close()
+
+    return redirect(
+        url_for("admin_verifications")
+    )
+
+
+# ============================================================
+# 23. FORGOT PASSWORD
+# ============================================================
+
+@app.route("/forgot-password", methods=["GET", "POST"])
+def forgot_password():
+
+    if request.method == "POST":
+
+        email = request.form.get(
+            "email", ""
+        ).strip().lower()
+
+        if not re.fullmatch(
+            r"[^\s@]+@[^\s@]+\.[^\s@]+",
+            email
+        ):
+
+            flash("Please enter a valid email address.")
+
+            return redirect(url_for("forgot_password"))
+
+        conn = get_db()
+
+        try:
+
+            user = conn.execute("""
+                SELECT id, email
+                FROM users
+                WHERE email = ? COLLATE NOCASE
+            """, (
+                email,
+            )).fetchone()
+
+        finally:
+
+            conn.close()
+
+        if user:
+
+            token = reset_serializer().dumps({
+
+                "user_id": user["id"],
+
+                "email": user["email"]
+
+            })
+
+            reset_url = url_for(
+                "reset_password",
+                token=token,
+                _external=True
+            )
+
+            try:
+
+                send_reset_email(
+                    user["email"],
+                    reset_url
+                )
+
+            except Exception:
+
+                app.logger.exception(
+                    "Password reset email failed."
+                )
+
+                flash("Unable to send reset email. Please try again.")
+
+                return redirect(url_for("forgot_password"))
+
+        flash(
+            "If your email is registered, a password reset link has been sent."
+        )
+
+        return redirect(url_for("login"))
+
+    return render_template(
+        "forgot_password.html"
+    )
+
+
+# ============================================================
+# 24. RESET PASSWORD
+# ============================================================
+
+@app.route("/reset-password/<token>", methods=["GET", "POST"])
+def reset_password(token):
+
+    try:
+
+        data = reset_serializer().loads(
+            token,
+            max_age=1800
+        )
+
+    except SignatureExpired:
+
+        flash("Password reset link expired.")
+
+        return redirect(url_for("forgot_password"))
+
+    except BadSignature:
+
+        flash("Invalid password reset link.")
+
+        return redirect(url_for("forgot_password"))
+
+    if request.method == "POST":
+
+        password = request.form.get(
+            "password", ""
+        )
+
+        confirm_password = request.form.get(
+            "confirm_password", ""
+        )
+
+        if len(password) < 8:
+
+            flash("Password must contain at least 8 characters.")
+
+            return redirect(
+                url_for("reset_password", token=token)
+            )
+
+        if password != confirm_password:
+
+            flash("Passwords do not match.")
+
+            return redirect(
+                url_for("reset_password", token=token)
+            )
+
+        conn = get_db()
+
+        try:
+
+            result = conn.execute("""
+                UPDATE users
+
+                SET password = ?
+
+                WHERE id = ?
+                AND email = ?
+            """, (
+
+                generate_password_hash(
+                    password,
+                    method="pbkdf2:sha256"
+                ),
+
+                data["user_id"],
+
+                data["email"]
+
+            ))
+
+            conn.commit()
+
+            if result.rowcount == 0:
+
+                flash("Account not found.")
+
+                return redirect(url_for("login"))
+
+        finally:
+
+            conn.close()
+
+        flash("Password updated successfully!")
+
+        return redirect(url_for("login"))
+
+    return render_template(
+        "reset_password.html"
+    )
+
+
+# ============================================================
+# ADMIN LOGIN (separate page; uses an existing registered account)
+# ============================================================
+
+@app.route("/admin/login", methods=["GET", "POST"])
+def admin_login():
+    """Authenticate using the separate admins table and admin password hash."""
+    if request.method == "POST":
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+
+        conn = get_db()
+        try:
+            admin = conn.execute(
+                "SELECT id, name, email, password FROM admins WHERE email = ? COLLATE NOCASE",
+                (email,)
+            ).fetchone()
+        finally:
+            conn.close()
+
+        if not admin or not check_password_hash(admin["password"], password):
+            flash("Invalid administrator email or password.")
+            return redirect(url_for("admin_login"))
+
+        session.clear()
+        session["admin_id"] = admin["id"]
+        session["admin_name"] = admin["name"]
+        return redirect(url_for("admin_verifications"))
+
+    return render_template("admin_login.html")
+
+
+# ============================================================
+# 25. STUDENT LOGIN
+# ============================================================
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+
+    if request.method == "POST":
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+
+        conn = get_db()
+        try:
+            user = conn.execute("""
+                SELECT id, name, email, password
+                FROM users
+                WHERE email = ? COLLATE NOCASE
+            """, (email,)).fetchone()
+        finally:
+            conn.close()
+
+        if not user or not check_password_hash(user["password"], password):
+            flash("Invalid email or password.")
+            return redirect(url_for("login"))
+
+        # User is not authenticated until the OTP is verified.
+        session.clear()
+        session["pending_login_user_id"] = user["id"]
+
+        try:
+            success, message = send_login_otp(user["id"], user["email"])
+        except Exception:
+            session.clear()
+            app.logger.exception("Login OTP email failed.")
+            flash("Unable to send login OTP. Check email configuration and try again.")
+            return redirect(url_for("login"))
+
+        if not success:
+            session.clear()
+            flash(message)
+            return redirect(url_for("login"))
+
+        flash(message)
+        return redirect(url_for("verify_login_otp"))
+
+    return render_template("login.html")
+
+
+@app.route("/login-otp", methods=["GET", "POST"])
+def verify_login_otp():
+
+    pending_user_id = session.get("pending_login_user_id")
+    if not pending_user_id:
+        flash("Please enter your email and password first.")
+        return redirect(url_for("login"))
+
+    if request.method == "POST":
+        otp = request.form.get("otp", "").strip()
+        if not re.fullmatch(r"\d{6}", otp):
+            flash("Enter a valid six-digit OTP.")
+            return redirect(url_for("verify_login_otp"))
+
+        conn = get_db()
+        try:
+            user = conn.execute("""
+                SELECT id, name, email, email_verified,
+                       verification_status, login_otp_hash,
+                       login_otp_expiry, login_otp_attempts
+                FROM users
+                WHERE id = ?
+            """, (pending_user_id,)).fetchone()
+
+            if not user or not user["login_otp_hash"] or not user["login_otp_expiry"]:
+                session.pop("pending_login_user_id", None)
+                flash("Login OTP is unavailable. Please log in again.")
+                return redirect(url_for("login"))
+
+            if user["login_otp_attempts"] >= MAX_OTP_ATTEMPTS:
+                conn.execute("""
+                    UPDATE users
+                    SET login_otp_hash = NULL, login_otp_expiry = NULL,
+                        login_otp_attempts = 0
+                    WHERE id = ?
+                """, (pending_user_id,))
+                conn.commit()
+                session.pop("pending_login_user_id", None)
+                flash("Too many incorrect attempts. Please log in again.")
+                return redirect(url_for("login"))
+
+            expiry = datetime.fromisoformat(user["login_otp_expiry"])
+            if datetime.utcnow() > expiry:
+                conn.execute("""
+                    UPDATE users
+                    SET login_otp_hash = NULL, login_otp_expiry = NULL
+                    WHERE id = ?
+                """, (pending_user_id,))
+                conn.commit()
+                session.pop("pending_login_user_id", None)
+                flash("Login OTP expired. Please log in again.")
+                return redirect(url_for("login"))
+
+            if not check_password_hash(user["login_otp_hash"], otp):
+                conn.execute("""
+                    UPDATE users
+                    SET login_otp_attempts = login_otp_attempts + 1
+                    WHERE id = ?
+                """, (pending_user_id,))
+                conn.commit()
+                flash("Incorrect OTP. Please try again.")
+                return redirect(url_for("verify_login_otp"))
+
+            conn.execute("""
+                UPDATE users
+                SET login_otp_hash = NULL, login_otp_expiry = NULL,
+                    login_otp_attempts = 0
+                WHERE id = ?
+            """, (pending_user_id,))
+            conn.commit()
+        finally:
+            conn.close()
+
+        session.clear()
+        session["user_id"] = user["id"]
+        session["user_name"] = user["name"]
+        flash("Login successful!")
+
+        if not user["email_verified"]:
+            return redirect(url_for("verify_student"))
+        if user["verification_status"] != "verified":
+            return redirect(url_for("verification_status"))
+        return redirect(url_for("dashboard"))
+
+    return render_template("login_otp.html")
+
+
+@app.route("/login-otp/resend", methods=["POST"])
+def resend_login_otp():
+
+    pending_user_id = session.get("pending_login_user_id")
+    if not pending_user_id:
+        flash("Please log in again.")
+        return redirect(url_for("login"))
+
+    conn = get_db()
+    try:
+        user = conn.execute(
+            "SELECT id, email FROM users WHERE id = ?",
+            (pending_user_id,)
+        ).fetchone()
+    finally:
+        conn.close()
+
+    if not user:
+        session.pop("pending_login_user_id", None)
+        flash("Account not found. Please log in again.")
+        return redirect(url_for("login"))
+
+    try:
+        success, message = send_login_otp(user["id"], user["email"])
+        flash(message)
+    except Exception:
+        app.logger.exception("Login OTP resend failed.")
+        flash("Unable to resend login OTP. Please try again later.")
+
+    return redirect(url_for("verify_login_otp"))
+
+
+# ============================================================
+# 26. STUDENT DASHBOARD
+# ============================================================
+
+@app.route("/dashboard")
+@login_required
+def dashboard():
+
+    conn = get_db()
+
+    try:
+
+        user = conn.execute("""
+            SELECT
+                name,
+                email,
+                branch,
+                year,
+                roll,
+                email_verified,
+                verification_status,
+                verified_at
+
+            FROM users
+
+            WHERE id = ?
+        """, (
+            session["user_id"],
+        )).fetchone()
+
+        if not user:
+
+            session.clear()
+
+            flash("Account not found. Please login again.")
+
+            return redirect(url_for("login"))
+
+        my_items = conn.execute("""
+            SELECT *
+            FROM items
+            WHERE owner_id = ?
+            ORDER BY created_at DESC
+        """, (
+            session["user_id"],
+        )).fetchall()
+
+        total_items = len(my_items)
+
+        available_items = sum(
+            1 for item in my_items
+            if item["availability"] == "Available"
+        )
+
+        categories = conn.execute("""
+            SELECT
+                category,
+                COUNT(*) AS total
+
+            FROM items
+
+            WHERE owner_id = ?
+
+            GROUP BY category
+        """, (
+            session["user_id"],
+        )).fetchall()
+
+    finally:
+
+        conn.close()
+
+    return render_template(
+        "dashboard.html",
+        user=user,
+        user_name=user["name"],
+        my_items=my_items,
+        total_items=total_items,
+        available_items=available_items,
+        categories=categories
+    )
+
+
+# ============================================================
+# 27. ADD / LIST AN ITEM
+# ============================================================
+
+@app.route("/add-item", methods=["GET", "POST"])
+@student_verified_required
+def add_item():
+
+    if request.method == "POST":
+
+        title = request.form.get(
+            "title", ""
+        ).strip()
+
+        category = request.form.get(
+            "category", ""
+        ).strip()
+
+        description = request.form.get(
+            "description", ""
+        ).strip()
+
+        item_condition = request.form.get(
+            "item_condition", ""
+        ).strip()
+
+        if not all([
+            title,
+            category,
+            description,
+            item_condition
+        ]):
+
+            flash("Please fill all item details.")
+
+            return redirect(url_for("add_item"))
+
+        if len(title) > 100:
+
+            flash("Item name cannot exceed 100 characters.")
+
+            return redirect(url_for("add_item"))
+
+        if len(description) > 500:
+
+            flash("Description cannot exceed 500 characters.")
+
+            return redirect(url_for("add_item"))
+
+        if category not in CATEGORY_OPTIONS:
+
+            flash("Please select a valid category.")
+
+            return redirect(url_for("add_item"))
+
+        if item_condition not in CONDITION_OPTIONS:
+
+            flash("Please select a valid item condition.")
+
+            return redirect(url_for("add_item"))
+
+        conn = get_db()
+
+        try:
+
+            conn.execute("""
+                INSERT INTO items
+
+                (
+                    owner_id,
+                    title,
+                    category,
+                    description,
+                    item_condition,
+                    availability
+                )
+
+                VALUES (?, ?, ?, ?, ?, 'Available')
+            """, (
+
+                session["user_id"],
+                title,
+                category,
+                description,
+                item_condition
+
+            ))
+
+            conn.commit()
+
+            flash("Your item has been listed successfully!")
+
+        except sqlite3.Error:
+
+            conn.rollback()
+
+            app.logger.exception("Unable to add item.")
+
+            flash("Unable to list your item. Please try again.")
+
+            return redirect(url_for("add_item"))
+
+        finally:
+
+            conn.close()
+
+        return redirect(url_for("explore"))
+
+    return render_template(
+        "add_item.html"
+    )
+
+
+# ============================================================
+# 28. EXPLORE CAMPUS ITEMS
+# ============================================================
+
+@app.route("/explore")
+def explore():
+
+    search = request.args.get(
+        "q", ""
+    ).strip()
+
+    category = request.args.get(
+        "category", ""
+    ).strip()
+
+    query = """
+
+        SELECT
+
+            items.*,
+
+            users.name AS owner_name,
+
+            users.branch AS owner_branch,
+
+            users.year AS owner_year
+
+        FROM items
+
+        JOIN users
+            ON items.owner_id = users.id
+
+        WHERE items.availability = 'Available'
+
+        AND users.verification_status = 'verified'
+
+    """
+
+    params = []
+
+    if search:
+
+        query += """
+            AND (
+                items.title LIKE ?
+                OR items.description LIKE ?
+                OR items.category LIKE ?
+                OR users.name LIKE ?
+            )
+        """
+
+        term = f"%{search}%"
+
+        params.extend([
+            term,
+            term,
+            term,
+            term
+        ])
+
+    if category:
+
+        if category not in CATEGORY_OPTIONS:
+
+            category = ""
+
+        else:
+
+            query += """
+                AND items.category = ?
+            """
+
+            params.append(category)
+
+    query += """
+        ORDER BY items.created_at DESC
+    """
+
+    conn = get_db()
+
+    try:
+
+        items = conn.execute(
+            query,
+            params
+        ).fetchall()
+
+    finally:
+
+        conn.close()
+
+    return render_template(
+        "explore.html",
+        items=items,
+        search=search,
+        selected_category=category
+    )
+
+
+# ============================================================
+# 29. LOGOUT
+# ============================================================
+
+@app.route("/logout")
+def logout():
+
+    session.clear()
+
+    flash("You have been logged out.")
+
+    return redirect(url_for("login"))
+
+
+# ============================================================
+# 30. ERROR HANDLING
+# ============================================================
+
+@app.errorhandler(403)
+def forbidden(error):
+
+    return render_template(
+        "403.html"
+    ), 403
+
+
+@app.errorhandler(413)
+def file_too_large(error):
+
+    flash("Uploaded file exceeds the 3 MB limit.")
+
+    return redirect(url_for("register"))
+
+
+# ============================================================
+# 31. INITIALIZE DATABASE
+# ============================================================
+
+create_table()
+
+
+# ============================================================
+# 32. RUN APPLICATION
+# ============================================================
+
+if __name__ == "__main__":
+
+    app.run(
+
+        debug=os.environ.get(
+            "FLASK_DEBUG",
+            "1"
+        ) == "1"
+
+    )
+
+@app.cli.command("create-admin")
+def create_admin():
+
+    name = input("Admin name: ").strip()
+    email = input("Admin email: ").strip().lower()
+    password = click.prompt(
+        "Admin password",
+        hide_input=True,
+        confirmation_prompt=True
+    )
+
+    if len(password) < 12:
+        print("Password must be at least 12 characters.")
+        return
+
+    conn = get_db()
+
+    try:
+        conn.execute("""
+            INSERT INTO admins (name, email, password)
+            VALUES (?, ?, ?)
+        """, (
+            name,
+            email,
+            generate_password_hash(password, method="pbkdf2:sha256", salt_length=16)
+        ))
+
+        conn.commit()
+        print("Admin account created successfully!")
+        print("DATABASE PATH:", conn.execute("PRAGMA database_list").fetchall())
+
+    except Exception as e:
+        print("Error:", e)
+
+    finally:
+        conn.close()

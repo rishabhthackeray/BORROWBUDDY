@@ -1,0 +1,204 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>BorrowBuddy | List an Item</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/brand-nav.css') }}">
+</head>
+
+<body class="add-item-page">
+
+    <!-- NAVBAR -->
+    {% include 'partials/navbar.html' %}
+
+
+    <!-- MAIN CONTENT -->
+    <main class="add-item-container">
+
+        <section class="add-item-intro">
+
+            <span class="add-item-eyebrow">
+                GIVE YOUR ITEMS A SECOND LIFE
+            </span>
+
+            <h1>List an Item<span>.</span></h1>
+
+            <p>
+                Share useful resources with your campus community.
+            </p>
+
+        </section>
+
+
+        <div class="add-item-layout">
+
+            <!-- ITEM FORM -->
+            <section class="add-item-form-card">
+
+                <div class="add-item-card-heading">
+
+                    <div>
+                        <span class="add-item-eyebrow">
+                            ITEM DETAILS
+                        </span>
+
+                        <h2>What are you sharing?</h2>
+                    </div>
+
+                    <span class="add-item-heading-icon">＋</span>
+
+                </div>
+
+
+                <!-- FLASH MESSAGES -->
+                {% with messages = get_flashed_messages() %}
+                    {% if messages %}
+                        {% for message in messages %}
+                            <p class="flash-message">
+                                {{ message }}
+                            </p>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+
+                <form action="{{ url_for('add_item') }}"
+                      method="POST"
+                      class="add-item-form">
+
+                    <label for="title">Item Name</label>
+
+                    <input
+                        type="text"
+                        id="title"
+                        name="title"
+                        placeholder="e.g. Engineering Mathematics textbook"
+                        maxlength="100"
+                        required
+                    >
+
+
+                    <label for="category">Category</label>
+
+                    <select id="category" name="category" required>
+
+                        <option value="" disabled selected>
+                            Select a category
+                        </option>
+
+                        <option value="Books">Books</option>
+                        <option value="Electronics">Electronics</option>
+                        <option value="Stationery">Stationery</option>
+                        <option value="Sports">Sports</option>
+                        <option value="Other">Other</option>
+
+                    </select>
+
+
+                    <label for="description">Description</label>
+
+                    <textarea
+                        id="description"
+                        name="description"
+                        rows="4"
+                        maxlength="500"
+                        placeholder="Add useful details about your item..."
+                        required
+                    ></textarea>
+
+
+                    <label for="item_condition">Item Condition</label>
+
+                    <select id="item_condition"
+                            name="item_condition"
+                            required>
+
+                        <option value="" disabled selected>
+                            Select item condition
+                        </option>
+
+                        <option value="New">New</option>
+                        <option value="Like New">Like New</option>
+                        <option value="Good">Good</option>
+                        <option value="Fair">Fair</option>
+
+                    </select>
+
+
+                    <button type="submit" class="add-item-submit">
+                        Publish Item <span>→</span>
+                    </button>
+
+                </form>
+
+                <p class="add-item-note">
+                    Your listing will appear in Explore after it is saved successfully.
+                </p>
+
+            </section>
+
+
+            <!-- RIGHT SIDE GRAPHICS -->
+            <aside class="add-item-side">
+
+                <div class="add-item-preview">
+
+                    <span class="add-item-eyebrow">
+                        CAMPUS SHARING
+                    </span>
+
+                    <div class="add-item-graphic">
+                        🎒
+                    </div>
+
+                    <h2>
+                        One item can help another student.
+                    </h2>
+
+                    <p>
+                        Make resources more accessible by sharing
+                        things you no longer need every day.
+                    </p>
+
+                </div>
+
+
+                <div class="add-item-tips">
+
+                    <h3>Tips for a good listing</h3>
+
+                    <p><span>01</span> Use a clear item name.</p>
+
+                    <p><span>02</span> Mention important details.</p>
+
+                    <p><span>03</span> Select the correct condition.</p>
+
+                </div>
+
+            </aside>
+
+        </div>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer class="site-footer add-item-footer">
+
+        <span>© BorrowBuddy 2026</span>
+
+        <span>Built for students, powered by sharing.</span>
+
+    </footer>
+
+</body>
+</html>

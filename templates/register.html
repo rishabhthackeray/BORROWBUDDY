@@ -1,0 +1,223 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>BorrowBuddy | Register</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/brand-nav.css') }}">
+</head>
+
+<body class="auth-page">
+
+<div class="auth-container">
+
+    <div class="auth-card">
+
+        <h1>Create Account</h1>
+
+        <p>Join your campus sharing community.</p>
+
+        <!-- FLASH MESSAGES -->
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <p class="flash-message">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+
+        <!-- REGISTRATION FORM -->
+
+        <form action="{{ url_for('register') }}"
+              method="POST"
+              enctype="multipart/form-data">
+
+            <!-- FULL NAME -->
+
+            <label>Full Name</label>
+
+            <input
+                type="text"
+                name="name"
+                placeholder="Enter your full name"
+                maxlength="100"
+                required
+            >
+
+
+            <!-- COLLEGE EMAIL -->
+
+            <label>College Email</label>
+
+            <input
+                type="email"
+                name="email"
+                placeholder="Enter your college email"
+                maxlength="254"
+                required
+            >
+
+
+            <!-- COLLEGE NAME -->
+
+            <label>College Name</label>
+
+            <input
+                type="text"
+                name="college_name"
+                value="{{ college_name }}"
+                maxlength="150"
+                required
+            >
+
+
+            <!-- BRANCH -->
+
+            <label>Branch</label>
+
+            <select name="branch" required>
+
+                <option value="" disabled selected>
+                    Select your branch
+                </option>
+
+                {% for branch in branch_options %}
+                    <option value="{{ branch }}">
+                        {{ branch }}
+                    </option>
+                {% endfor %}
+
+            </select>
+
+
+            <!-- ACADEMIC BATCH -->
+
+            <label>Academic Batch</label>
+
+            <select name="year" required>
+
+                <option value="" disabled selected>
+                    Select your academic batch
+                </option>
+
+                {% for year in year_options %}
+                    <option value="{{ year }}">
+                        {{ year }}
+                    </option>
+                {% endfor %}
+
+            </select>
+
+
+            <!-- ROLL NUMBER -->
+
+            <label>Roll Number</label>
+
+            <input
+                type="text"
+                name="roll"
+                placeholder="Enter your roll number"
+                maxlength="30"
+                required
+            >
+
+
+            <!-- STUDENT ID NUMBER -->
+
+            <label>Student ID Number</label>
+
+            <input
+                type="text"
+                name="student_id_number"
+                placeholder="Enter your college ID number"
+                maxlength="50"
+                required
+            >
+
+
+            <!-- COLLEGE ID CARD -->
+
+            <label>Upload College ID Card</label>
+
+            <input
+                type="file"
+                name="student_id_card"
+                accept=".jpg,.jpeg,.png,.webp"
+                required
+            >
+
+            <small>
+                Accepted formats: JPG, JPEG, PNG and WEBP.
+                Maximum file size: 3 MB.
+            </small>
+
+
+            <!-- PASSWORD -->
+
+            <label>Password</label>
+
+            <input
+                type="password"
+                name="password"
+                placeholder="Create a password"
+                minlength="8"
+                required
+            >
+
+
+            <!-- CONFIRM PASSWORD -->
+
+            <label>Confirm Password</label>
+
+            <input
+                type="password"
+                name="confirm_password"
+                placeholder="Confirm your password"
+                minlength="8"
+                required
+            >
+
+
+            <!-- SUBMIT -->
+
+            <button type="submit">
+                Create Account
+            </button>
+
+        </form>
+
+
+        <!-- LOGIN LINK -->
+
+        <p class="auth-switch">
+
+            Already have an account?
+
+            <a href="{{ url_for('login') }}">
+                Login
+            </a>
+
+        </p>
+
+
+        <a href="{{ url_for('home') }}">
+            Back to Home
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+</html>
