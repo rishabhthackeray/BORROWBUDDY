@@ -1,0 +1,7 @@
+.env
+database.db
+private_uploads/
+__pycache__/
+*.pyc
+.venv/
+venv/
