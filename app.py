@@ -382,21 +382,12 @@ def send_email(recipient, subject, body):
 
     msg.set_content(body)
 
-    with smtplib.SMTP(
-        host,
-        port,
-        timeout=20
-    ) as smtp:
-
+    with smtplib.SMTP(host, port, timeout=20) as smtp:
+        smtp.set_debuglevel(1)
         smtp.ehlo()
-
         smtp.starttls()
-
-        smtp.login(
-            username,
-            password
-        )
-
+        smtp.ehlo()
+        smtp.login(username, password)
         smtp.send_message(msg)
 
 
