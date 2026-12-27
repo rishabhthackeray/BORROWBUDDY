@@ -4488,3 +4488,53 @@ body.bb-login-page {
         height: 54px;
     }
 }
+
+/* =========================================
+   SUPABASE ITEM PHOTO DISPLAY
+========================================= */
+
+/* Homepage listing photos */
+.listing-image img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    object-position: center;
+}
+
+/* Explore listing photos */
+.item-visual img,
+.item-photo {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    object-position: center;
+}
+
+/* Keep uploaded photos inside listing cards */
+.listing-image,
+.item-visual {
+    width: 100%;
+    overflow: hidden;
+    position: relative;
+}
+
+.listing-image {
+    height: 190px;
+}
+
+.item-visual {
+    height: 165px;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    .listing-image {
+        height: 210px;
+    }
+
+    .item-visual {
+        height: 200px;
+    }
+}

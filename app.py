@@ -15,8 +15,7 @@ from psycopg.rows import dict_row
 import smtplib
 import secrets
 import click
-import cloudinary
-import cloudinary.uploader
+from supabase import create_client
 import traceback
 
 from pathlib import Path
@@ -42,7 +41,6 @@ from flask import (
     flash,
     session,
     abort,
-    send_from_directory
 )
 
 from werkzeug.security import (
@@ -83,13 +81,6 @@ print("DATABASE USER:", parsed.username)
 print("DATABASE HOST:", parsed.hostname)
 print("DATABASE NAME:", parsed.path)
 
-PRIVATE_UPLOAD_FOLDER = BASE_DIR / "private_uploads"
-
-PRIVATE_UPLOAD_FOLDER.mkdir(
-    parents=True,
-    exist_ok=True
-)
-
 ALLOWED_EXTENSIONS = {
     "jpg", "jpeg", "png", "webp"
 }
@@ -98,12 +89,64 @@ OTP_EXPIRY_MINUTES = 10
 
 MAX_OTP_ATTEMPTS = 5
 
-cloudinary.config(
-    cloud_name=os.environ.get("CLOUDINARY_CLOUD_NAME"),
-    api_key=os.environ.get("CLOUDINARY_API_KEY"),
-    api_secret=os.environ.get("CLOUDINARY_API_SECRET"),
-    secure=True
-)
+# Supabase Storage configuration. Keep the service-role/secret key
+# exclusively on the server; never expose it in templates or JavaScript.
+SUPABASE_URL = os.environ.get("SUPABASE_URL")
+SUPABASE_KEY = os.environ.get("SUPABASE_KEY")
+ITEM_PHOTOS_BUCKET = "item-photos"       # Public bucket
+STUDENT_IDS_BUCKET = "student-ids"       # Private bucket
+
+supabase = None
+if SUPABASE_URL and SUPABASE_KEY:
+    supabase = create_client(SUPABASE_URL, SUPABASE_KEY)
+
+
+def get_supabase():
+    if supabase is None:
+        raise RuntimeError(
+            "Supabase is not configured. Set SUPABASE_URL and SUPABASE_KEY."
+        )
+    return supabase
+
+
+def upload_to_supabase(file_storage, bucket, folder):
+    """Upload an allowed image and return its object path."""
+    if not file_storage or not file_storage.filename:
+        return None
+
+    if not allowed_file(file_storage.filename):
+        raise ValueError("Only JPG, JPEG, PNG and WEBP files are allowed.")
+
+    extension = file_storage.filename.rsplit(".", 1)[1].lower()
+    object_path = f"{folder}/{uuid4().hex}.{extension}"
+    content_types = {
+        "jpg": "image/jpeg",
+        "jpeg": "image/jpeg",
+        "png": "image/png",
+        "webp": "image/webp",
+    }
+    file_bytes = file_storage.read()
+    if not file_bytes:
+        raise ValueError("The uploaded file is empty.")
+
+    get_supabase().storage.from_(bucket).upload(
+        path=object_path,
+        file=file_bytes,
+        file_options={
+            "content-type": content_types[extension],
+            "upsert": "false",
+        },
+    )
+    return object_path
+
+
+def get_public_item_photo_url(object_path):
+    if not object_path:
+        return None
+    result = get_supabase().storage.from_(ITEM_PHOTOS_BUCKET).get_public_url(object_path)
+    if isinstance(result, dict):
+        return result.get("publicUrl") or result.get("publicURL")
+    return getattr(result, "public_url", None) or str(result)
 
 
 # ============================================================
@@ -734,30 +777,17 @@ def allowed_file(filename):
 
 
 def save_student_id(file):
+    """Upload a student ID card to the private Supabase bucket.
 
+    The database stores the Storage object path, not a public URL.
+    """
     if not file or not file.filename:
-
         return None
-
-    if not allowed_file(file.filename):
-
-        raise ValueError(
-            "Only JPG, JPEG, PNG and WEBP files are allowed."
-        )
-
-    extension = file.filename.rsplit(
-        ".", 1
-    )[1].lower()
-
-    filename = secure_filename(
-        f"{uuid4().hex}.{extension}"
+    return upload_to_supabase(
+        file,
+        bucket=STUDENT_IDS_BUCKET,
+        folder="registrations"
     )
-
-    file.save(
-        PRIVATE_UPLOAD_FOLDER / filename
-    )
-
-    return filename
 
 
 # ============================================================
@@ -954,8 +984,6 @@ def register():
 
         except psycopg.IntegrityError:
             conn.rollback()
-            if saved_file:
-                (PRIVATE_UPLOAD_FOLDER / saved_file).unlink(missing_ok=True)
             flash(
                 "This email, student ID or branch and roll number "
                 "is already registered."
@@ -964,8 +992,6 @@ def register():
 
         except Exception:
             conn.rollback()
-            if saved_file:
-                (PRIVATE_UPLOAD_FOLDER / saved_file).unlink(missing_ok=True)
             app.logger.exception("Registration database/file step failed.")
             flash("Unable to create your account. Please try again.")
             return redirect(url_for("register"))
@@ -1344,11 +1370,23 @@ def view_student_id(user_id):
 
         abort(404)
 
-    return send_from_directory(
-        PRIVATE_UPLOAD_FOLDER,
-        user["id_card_path"],
-        as_attachment=False
-    )
+    try:
+        signed_result = get_supabase().storage.from_(STUDENT_IDS_BUCKET).create_signed_url(
+            user["id_card_path"],
+            300
+        )
+        signed_url = (
+            signed_result.get("signedURL")
+            or signed_result.get("signedUrl")
+            or signed_result.get("signed_url")
+        )
+        if not signed_url:
+            app.logger.error("Supabase did not return a signed URL for student ID %s", user_id)
+            abort(502)
+        return redirect(signed_url)
+    except Exception:
+        app.logger.exception("Unable to create private student ID URL for user %s", user_id)
+        abort(502)
 
 
 # ============================================================
@@ -1969,27 +2007,22 @@ def add_item():
             flash("Please select a valid item condition.")
             return redirect(url_for("add_item"))
 
-        # Upload item photo to Cloudinary
+        # Upload item photo to the public Supabase Storage bucket.
         item_image = request.files.get("item_image")
         image_url = None
 
         if item_image and item_image.filename:
-
-            if not allowed_file(item_image.filename):
-                flash("Only JPG, JPEG, PNG and WEBP images are allowed.")
-                return redirect(url_for("add_item"))
-
             try:
-                upload_result = cloudinary.uploader.upload(
+                item_image_path = upload_to_supabase(
                     item_image,
-                    folder="borrowbuddy/items",
-                    resource_type="image"
+                    bucket=ITEM_PHOTOS_BUCKET,
+                    folder="listings"
                 )
-
-                image_url = upload_result.get("secure_url")
-
+                image_url = get_public_item_photo_url(item_image_path)
+                if not image_url:
+                    raise RuntimeError("Supabase did not return a public item-photo URL.")
             except Exception:
-                app.logger.exception("Cloudinary image upload failed.")
+                app.logger.exception("Supabase item-photo upload failed.")
                 flash("Image upload failed. Please try again.")
                 return redirect(url_for("add_item"))
 
