@@ -776,17 +776,29 @@ def allowed_file(filename):
     )
 
 
-def save_student_id(file):
-    """Upload a student ID card to the private Supabase bucket.
+dimport os
+import re
 
-    The database stores the Storage object path, not a public URL.
-    """
-    if not file or not file.filename:
-        return None
+def save_student_id(file, student_id_number):
+    extension = os.path.splitext(file.filename)[1].lower()
+
+    if extension not in [".jpg", ".jpeg", ".png", ".webp"]:
+        raise ValueError("Invalid student ID image format")
+
+    safe_student_id = re.sub(
+        r"[^a-zA-Z0-9_-]", "",
+        student_id_number.strip()
+    )
+
+    if not safe_student_id:
+        raise ValueError("Invalid Student ID Number")
+
+    filename = f"{safe_student_id}{extension}"
+
     return upload_to_supabase(
-        file,
-        bucket=STUDENT_IDS_BUCKET,
-        folder="registrations"
+        file=file,
+        bucket="student-ids",
+        path=filename
     )
 
 
