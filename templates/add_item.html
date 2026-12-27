@@ -72,8 +72,9 @@
 
 
                 <form action="{{ url_for('add_item') }}"
-                      method="POST"
-                      class="add-item-form">
+                    method="POST"
+                    enctype="multipart/form-data"
+                    class="add-item-form">
 
                     <label for="title">Item Name</label>
 
@@ -132,6 +133,17 @@
                         <option value="Fair">Fair</option>
 
                     </select>
+
+                    <label for="item_image">Item Photo</label>
+
+                        <input
+                            type="file"
+                            id="item_image"
+                            name="item_image"
+                            accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                        >
+
+                        <small>Upload a clear photo of your item. JPG, PNG or WEBP.</small>
 
 
                     <button type="submit" class="add-item-submit">

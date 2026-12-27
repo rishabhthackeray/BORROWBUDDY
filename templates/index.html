@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0A0A0A">
+  <meta name="theme-color" content="#FFF9EA">
   <title>BorrowBuddy | Share more. Own less.</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,27 +18,97 @@
 {% include 'partials/navbar.html' %}
 
 <main>
-  <section class="hero">
-    <div class="hero-glow"></div>
+  
+<section class="hero hero-redesign">
     <div class="hero-copy">
-      <div class="eyebrow"><span class="pulse"></span> THE CAMPUS SHARING COMMUNITY</div>
-      <h1>Good things<br>are <span class="gradient-text">better shared.</span></h1>
-      <p class="hero-description">From textbooks to tech, find what you need on campus — or give your unused things a second life.</p>
-      <form class="hero-search" action="{{ url_for('explore') }}" method="GET">
-        <span class="search-icon">⌕</span>
-        <input name="q" type="search" placeholder="What are you looking for?" aria-label="Search campus items">
-        <button type="submit">Explore items <span>→</span></button>
-      </form>
-      <div class="hero-meta"><span>✦ Built for students. Borrow locally. Share freely.</span></div>
+        <div class="eyebrow">
+            THE CAMPUS SHARING COMMUNITY
+            <span class="eyebrow-line"></span>
+        </div>
+
+        <h1>
+            Good things are<br>
+            better <span class="gradient-text">shared.</span>
+        </h1>
+
+        <p class="hero-description">
+            From textbooks to tech, find what you need on campus —
+            or give your unused things a second life.
+        </p>
+
+        <form class="hero-search" action="{{ url_for('explore') }}" method="GET">
+            <span class="search-icon">⌕</span>
+            <input
+                name="q"
+                type="search"
+                placeholder="What are you looking for?"
+                aria-label="Search campus items"
+            >
+            <button type="submit">
+                Explore items <span>→</span>
+            </button>
+        </form>
+
+        <div class="hero-benefits">
+            <div class="benefit">
+                <span class="benefit-icon">♧</span>
+                <span>Built for<br>students</span>
+            </div>
+
+            <div class="benefit">
+                <span class="benefit-icon">↻</span>
+                <span>Borrow<br>locally</span>
+            </div>
+
+            <div class="benefit">
+                <span class="benefit-icon">♧</span>
+                <span>Share<br>freely</span>
+            </div>
+        </div>
     </div>
-    <div class="hero-visual" aria-label="A selection of items students can share">
-      <div class="visual-orbit orbit-one"></div><div class="visual-orbit orbit-two"></div>
-      <div class="hero-image-main"><img src="https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=900&q=85" alt="Stack of books"></div>
-      <div class="floating-card float-top"><span class="float-icon">✦</span><span><b>Share a little</b><small>Make campus life easier</small></span></div>
-      <div class="floating-card float-bottom"><span class="avatar-stack"><i>C</i></span><span><b>Campus community</b><small>Powered by students</small></span></div>
-      <div class="visual-caption">YOUR CAMPUS. YOUR COMMUNITY.</div>
+
+    <div class="hero-collage">
+        <div class="collage-background"></div>
+
+        <div class="collage-card collage-books">
+            <img
+                src="https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=700&q=85"
+                alt="Books and textbooks"
+            >
+            <span>BOOKS & NOTES</span>
+        </div>
+
+        <div class="collage-card collage-headphones">
+            <img
+                src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=700&q=85"
+                alt="Headphones"
+            >
+            <span>ELECTRONICS</span>
+        </div>
+
+        <div class="collage-card collage-laptop">
+            <img
+                src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=700&q=85"
+                alt="Laptop and workspace"
+            >
+            <span>TECH</span>
+        </div>
+
+        <div class="collage-card collage-sports">
+            <img
+                src="https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?auto=format&fit=crop&w=700&q=85"
+                alt="Sports equipment"
+            >
+            <span>SPORTS</span>
+        </div>
+
+        <div class="collage-caption">
+            YOUR CAMPUS.<br>
+            YOUR COMMUNITY.
+            <span></span>
+        </div>
     </div>
-  </section>
+</section>
 
   <section class="quick-stats" aria-label="Marketplace statistics">
     <div><strong>{{ available_items }}</strong><span>Items available</span></div>
@@ -63,13 +133,55 @@
     <div class="item-grid">
       {% for item in recent_items %}
       <article class="listing-card">
-        <div class="listing-image">
-          {% if item.category == 'Books' %}<img src="https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=700&q=80" alt="Books">
-          {% elif item.category == 'Electronics' %}<img src="https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=700&q=80" alt="Electronics">
-          {% elif item.category == 'Sports' %}<img src="https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=700&q=80" alt="Sports equipment">
-          {% else %}<img src="https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?auto=format&fit=crop&w=700&q=80" alt="Shared item">{% endif %}
-          <span class="image-tag">{{ item.category }}</span>
-        </div>
+        
+<div class="listing-image">
+
+    {% if item.image_url %}
+
+        <img
+            src="{{ item.image_url }}"
+            alt="{{ item.title }}"
+            loading="lazy"
+        >
+
+    {% elif item.category == 'Books' %}
+
+        <img
+            src="https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=700&q=80"
+            alt="Books"
+            loading="lazy"
+        >
+
+    {% elif item.category == 'Electronics' %}
+
+        <img
+            src="https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=700&q=80"
+            alt="Electronics"
+            loading="lazy"
+        >
+
+    {% elif item.category == 'Sports' %}
+
+        <img
+            src="https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=700&q=80"
+            alt="Sports equipment"
+            loading="lazy"
+        >
+
+    {% else %}
+
+        <img
+            src="https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?auto=format&fit=crop&w=700&q=80"
+            alt="Shared item"
+            loading="lazy"
+        >
+
+    {% endif %}
+
+    <span class="image-tag">{{ item.category }}</span>
+
+</div>
+
         <div class="listing-info"><div class="listing-title"><h3>{{ item.title }}</h3><span class="available-dot"></span></div><p>{{ item.description|truncate(90) }}</p><div class="listing-footer"><span>{{ item.item_condition }}</span><span>Shared by {{ item.owner_name }}</span></div></div>
       </article>
       {% endfor %}
@@ -81,6 +193,6 @@
 
   <section class="share-banner"><div><div class="eyebrow">HAVE SOMETHING TO SHARE?</div><h2>Someone on campus<br>could use what you have.</h2><p>List an item in minutes. Help a fellow student out.</p></div><a class="button button-light" href="{{ url_for('add_item') if session.get('user_id') else url_for('register') }}">Start sharing <span>↗</span></a></section>
 </main>
-<footer class="site-footer">{% include 'partials/brand.html' %}<span>Made for campus. Built around community.</span><span>© 2026 BorrowBuddy</span></footer>
+<footer class="site-footer">{% include 'partials/brand.html' %}<span>Made for campus by "Delusions of Grandeur".</span><span>© 2026 BorrowBuddy</span></footer>
 </body>
 </html>

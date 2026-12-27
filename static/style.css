@@ -1,4 +1,5 @@
 
+
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 /* =========================================
@@ -6,17 +7,43 @@
 ========================================= */
 
 :root {
+    /* BorrowBuddy Brand Colors */
     --onyx: #0A0A0A;
-    --slate: #536878;
-    --alabaster: #E5E4E2;
-    --muted: #92999e;
-    --line: rgba(229,228,226,.12);
-    --panel: #121619;
-    --panel-light: #171e23;
-    --input: #0d1114;
-    --gradient: linear-gradient(120deg,#536878,#8295a4,#394d5c);
-    --gradient-text: linear-gradient(100deg,#e5e4e2,#9fb1bf,#536878);
-    --glow: 0 20px 80px rgba(83,104,120,.22);
+    --slate: #70283D;
+    --alabaster: #FFF9EC;
+    --muted: #B9A3A8;
+
+    /* Borders */
+    --line: rgba(255, 249, 236, 0.12);
+
+    /* Dark Theme Surfaces */
+    --panel: #121212;
+    --panel-light: #1A1718;
+    --input: #FFFCF4;
+    --bb-black: #0A0A0A;
+
+    /* Brand Gradients */
+    --gradient: linear-gradient(
+        120deg,
+        #70283D,
+        #91465A,
+        #F2D58A
+    );
+
+    --gradient-text: linear-gradient(
+        100deg,
+        #FFF9EC,
+        #91465A,
+        #F2D58A
+    );
+
+    /* Burgundy Glow */
+    --glow: 0 0 20px 80px rgba(112, 40, 61, 0.12);
+
+    /* Yellow Accent */
+    --yellow: #F2D58A;
+
+    /* UI */
     --radius: 14px;
     --transition: .25s ease;
 }
@@ -350,7 +377,7 @@ input:disabled {
 .hero h1 {
     font-size: clamp(48px,6vw,78px);
     line-height: 1.08;
-    letter-spacing: -4px;
+    letter-spacing: -0.5px;
     margin: 24px 0 20px;
 }
 
@@ -2809,7 +2836,8 @@ small {
 :root {
     --onyx: #F8EDC8;
     --slate: #70283D;
-    --alabaster: #70283D;
+    --alabaster: #0A0A0A;
+    --bb-black: #0A0A0A;
     --muted: #92717A;
     --line: #E8D9AF;
     --panel: #FFF9EA;
@@ -2876,7 +2904,7 @@ header.site-header,
 .add-item-header .main-nav a,
 .dashboard-header .main-nav a,
 .nav-login {
-    color: #92717A !important;
+    color: #0A0A0A !important;
 }
 
 .main-nav a:hover,
@@ -3272,7 +3300,8 @@ a:hover {
   --bb-cream: #FFF9EA;
   --bb-cream-2: #F8EDC8;
   --bb-yellow: #F0D98A;
-  --bb-ink: #39232B;
+  --bb-ink: #0A0A0A;
+  --bb-black: #0A0A0A;
   --bb-muted: #806D70;
   --bb-line: #E8D9AF;
   --bb-shadow: 0 16px 42px rgba(74, 35, 44, .09);
@@ -3575,4 +3604,603 @@ button, .button, .btn, .add-item-submit, .admin-actions a, .admin-actions button
     font-size: 36px;
     font-weight: 800;
     letter-spacing: -1.5px;
+}
+
+/* =========================================================
+   BORROWBUDDY HOMEPAGE HERO — FINAL EDITORIAL REDESIGN
+   Scoped to .hero-redesign so other pages remain unchanged.
+========================================================= */
+
+.hero-redesign {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+    align-items: center;
+    gap: clamp(32px, 5vw, 70px);
+    min-height: 650px;
+    padding: clamp(58px, 7vw, 92px) 7.5%;
+    overflow: hidden;
+    isolation: isolate;
+    background:
+        radial-gradient(ellipse at 78% 42%, rgba(240, 217, 138, .48), transparent 42%),
+        linear-gradient(115deg, #FFF9EA 0%, #F8EDC8 100%) !important;
+    color: #39232B;
+}
+
+.hero-redesign .hero-copy {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 690px;
+}
+
+.hero-redesign .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    color: #91465A !important;
+    font-size: 11px !important;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+}
+
+.hero-redesign .eyebrow-line {
+    display: inline-block;
+    width: 48px;
+    height: 1px;
+    background: #91465A;
+}
+
+.hero-redesign h1 {
+    margin: 28px 0 20px;
+    color: #70283D !important;
+    font-size: clamp(44px, 5.2vw, 72px) !important;
+    line-height: 1.08 !important;
+    letter-spacing: -2.8px;
+    font-weight: 800;
+}
+
+.hero-redesign .gradient-text {
+    background: linear-gradient(100deg, #70283D 0%, #91465A 58%, #B47A36 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent !important;
+}
+
+.hero-redesign .hero-description {
+    max-width: 540px;
+    margin: 0;
+    color: #806D70 !important;
+    font-size: 16px !important;
+    line-height: 1.8;
+}
+
+/* Search stays centered within the copy column and remains functional. */
+.hero-redesign .hero-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 650px;
+    margin: 30px 0 0;
+    padding: 8px 9px;
+    background: #FFFCF4 !important;
+    border: 1px solid #E8D9AF !important;
+    border-radius: 16px;
+    box-shadow: 0 12px 32px rgba(74, 35, 44, .08) !important;
+}
+
+.hero-redesign .search-icon {
+    flex: 0 0 auto;
+    padding: 0 8px;
+    color: #70283D !important;
+    font-size: 25px;
+    line-height: 1;
+}
+
+.hero-redesign .hero-search input {
+    flex: 1 1 auto;
+    width: auto !important;
+    min-width: 0;
+    min-height: 54px !important;
+    padding: 0 5px !important;
+    border: 0 !important;
+    outline: 0;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #39232B !important;
+    font-family: inherit;
+    font-size: 14px !important;
+}
+
+.hero-redesign .hero-search input::placeholder {
+    color: #A99791 !important;
+    opacity: 1;
+}
+
+.hero-redesign .hero-search button {
+    flex: 0 0 auto;
+    min-height: 54px;
+    padding: 0 20px;
+    border: 1px solid #70283D;
+    border-radius: 11px;
+    background: #70283D !important;
+    color: #FFF9EA !important;
+    font-family: inherit;
+    font-size: 13px !important;
+    font-weight: 800;
+    white-space: nowrap;
+    box-shadow: none !important;
+    transition: background .2s ease, transform .2s ease;
+}
+
+.hero-redesign .hero-search button:hover {
+    background: #572033 !important;
+    transform: translateY(-1px);
+}
+
+.hero-redesign .hero-search button span {
+    margin-left: 5px;
+}
+
+.hero-redesign .hero-benefits {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 22px;
+    margin-top: 30px;
+}
+
+.hero-redesign .benefit {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #59434B;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.hero-redesign .benefit + .benefit {
+    padding-left: 20px;
+    border-left: 1px solid #DECDAE;
+}
+
+.hero-redesign .benefit-icon {
+    color: #91465A;
+    font-size: 24px;
+    line-height: 1;
+}
+
+/* Overlapping item photography collage. */
+.hero-redesign .hero-collage {
+    position: relative;
+    width: 100%;
+    max-width: 620px;
+    height: 500px;
+    margin: 0 auto;
+    overflow: visible;
+}
+
+.hero-redesign .collage-background {
+    position: absolute;
+    inset: 7% 5% 7% 5%;
+    border: 1px solid rgba(112, 40, 61, .12);
+    border-radius: 48% 52% 43% 57%;
+    background: linear-gradient(145deg, #F4E5C4, #F0DDB8);
+    transform: rotate(-8deg);
+}
+
+.hero-redesign .collage-card {
+    position: absolute;
+    overflow: hidden;
+    padding: 7px;
+    background: #FFFEFA;
+    border: 1px solid #E8D9AF;
+    border-radius: 20px;
+    box-shadow: 0 18px 40px rgba(76, 39, 44, .15);
+}
+
+.hero-redesign .collage-card img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 14px;
+    object-fit: cover;
+}
+
+.hero-redesign .collage-card > span {
+    position: absolute;
+    bottom: 14px;
+    left: 14px;
+    padding: 6px 9px;
+    border-radius: 6px;
+    background: rgba(255, 249, 234, .96);
+    color: #70283D;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: .8px;
+}
+
+.hero-redesign .collage-books {
+    z-index: 2;
+    top: 3%;
+    left: 18%;
+    width: 46%;
+    height: 225px;
+    transform: rotate(-9deg);
+}
+
+.hero-redesign .collage-headphones {
+    z-index: 3;
+    top: 17%;
+    right: 0;
+    width: 42%;
+    height: 220px;
+    transform: rotate(8deg);
+}
+
+.hero-redesign .collage-laptop {
+    z-index: 4;
+    bottom: 11%;
+    left: 1%;
+    width: 44%;
+    height: 205px;
+    transform: rotate(-7deg);
+}
+
+.hero-redesign .collage-sports {
+    z-index: 5;
+    right: 17%;
+    bottom: 1%;
+    width: 40%;
+    height: 210px;
+    transform: rotate(7deg);
+}
+
+.hero-redesign .collage-caption {
+    position: absolute;
+    z-index: 6;
+    right: 0;
+    bottom: -25px;
+    color: #70283D;
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.45;
+    letter-spacing: .8px;
+    text-align: right;
+}
+
+.hero-redesign .collage-caption > span {
+    display: block;
+    width: 48px;
+    height: 3px;
+    margin: 9px 0 0 auto;
+    background: #91465A;
+}
+
+/* Tablet: stack the text/search above the collage. */
+@media (max-width: 950px) {
+    .hero-redesign {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 42px;
+        min-height: auto;
+        padding: 62px 7% 76px;
+    }
+
+    .hero-redesign .hero-copy {
+        max-width: 760px;
+        margin: 0 auto;
+    }
+
+    .hero-redesign .hero-collage {
+        width: min(100%, 590px);
+        height: 440px;
+    }
+}
+
+/* Mobile: centered search bar, readable copy and compact collage. */
+@media (max-width: 600px) {
+    .hero-redesign {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 34px;
+        padding: 45px 20px 68px;
+    }
+
+    .hero-redesign .hero-copy {
+        width: 100%;
+        max-width: 100%;
+        text-align: center;
+    }
+
+    .hero-redesign .eyebrow {
+        justify-content: center;
+        font-size: 9px !important;
+        letter-spacing: 1.1px;
+    }
+
+    .hero-redesign .eyebrow-line {
+        width: 28px;
+    }
+
+    .hero-redesign h1 {
+        margin: 22px 0 15px;
+        font-size: clamp(38px, 9.5vw, 52px) !important;
+        line-height: 1.1 !important;
+        letter-spacing: -1.8px;
+    }
+
+    .hero-redesign .hero-description {
+        max-width: 440px;
+        margin: 0 auto;
+        font-size: 13px !important;
+        line-height: 1.7;
+    }
+
+    .hero-redesign .hero-search {
+        max-width: 480px;
+        margin: 24px auto 0;
+        gap: 5px;
+        padding: 6px;
+        border-radius: 13px;
+    }
+
+    .hero-redesign .search-icon {
+        padding: 0 4px;
+        font-size: 21px;
+    }
+
+    .hero-redesign .hero-search input {
+        min-height: 46px !important;
+        font-size: 11px !important;
+    }
+
+    .hero-redesign .hero-search button {
+        min-height: 46px;
+        padding: 0 11px;
+        font-size: 10px !important;
+    }
+
+    .hero-redesign .hero-benefits {
+        justify-content: center;
+        gap: 12px;
+        margin-top: 24px;
+    }
+
+    .hero-redesign .benefit {
+        gap: 5px;
+        font-size: 9px;
+        text-align: left;
+    }
+
+    .hero-redesign .benefit-icon {
+        font-size: 19px;
+    }
+
+    .hero-redesign .benefit + .benefit {
+        padding-left: 12px;
+    }
+
+    .hero-redesign .hero-collage {
+        width: min(100%, 430px);
+        height: 335px;
+    }
+
+    .hero-redesign .collage-books,
+    .hero-redesign .collage-headphones {
+        height: 150px;
+    }
+
+    .hero-redesign .collage-laptop,
+    .hero-redesign .collage-sports {
+        height: 145px;
+    }
+
+    .hero-redesign .collage-card {
+        padding: 5px;
+        border-radius: 14px;
+    }
+
+    .hero-redesign .collage-card img {
+        border-radius: 9px;
+    }
+
+    .hero-redesign .collage-card > span {
+        bottom: 8px;
+        left: 8px;
+        padding: 4px 6px;
+        font-size: 6px;
+    }
+
+    .hero-redesign .collage-caption {
+        right: 2px;
+        bottom: -28px;
+        font-size: 10px;
+    }
+}
+
+@media (max-width: 360px) {
+    .hero-redesign {
+        padding-right: 14px;
+        padding-left: 14px;
+    }
+
+    .hero-redesign .hero-search button {
+        padding: 0 8px;
+        font-size: 9px !important;
+    }
+
+    .hero-redesign .hero-search input {
+        font-size: 10px !important;
+    }
+
+    .hero-redesign .hero-collage {
+        height: 285px;
+    }
+
+    .hero-redesign .collage-books,
+    .hero-redesign .collage-headphones {
+        height: 130px;
+    }
+
+    .hero-redesign .collage-laptop,
+    .hero-redesign .collage-sports {
+        height: 125px;
+    }
+}
+
+
+/* FIX: Separate collage caption from sports image */
+
+.hero-redesign .hero-collage {
+    height: 590px !important;
+    margin-bottom: 65px !important;
+    overflow: visible !important;
+}
+
+.hero-redesign .collage-sports {
+    bottom: 100px !important;
+}
+
+.hero-redesign .collage-caption {
+    position: absolute !important;
+    right: 0 !important;
+    bottom: 5px !important;
+    z-index: 20 !important;
+    text-align: right !important;
+    font-size: 17px !important;
+    line-height: 1.5 !important;
+}
+
+@media (max-width: 950px) {
+    .hero-redesign .hero-collage {
+        height: 520px !important;
+        margin-bottom: 55px !important;
+    }
+
+    .hero-redesign .collage-sports {
+        bottom: 90px !important;
+    }
+}
+
+@media (max-width: 600px) {
+    .hero-redesign .hero-collage {
+        height: 400px !important;
+        margin-bottom: 45px !important;
+    }
+
+    .hero-redesign .collage-sports {
+        bottom: 75px !important;
+    }
+
+    .hero-redesign .collage-caption {
+        bottom: 0 !important;
+        font-size: 11px !important;
+    }
+}
+
+/* FIX: Remove excessive space below navbar */
+
+.hero-redesign {
+    margin-top: 0 !important;
+    padding-top: 55px !important;
+    min-height: auto !important;
+    height: auto !important;
+    align-items: center;
+}
+
+/* Prevent old hero spacing from affecting layout */
+.hero-redesign .hero-copy {
+    margin-top: 0 !important;
+}
+
+@media (max-width: 950px) {
+    .hero-redesign {
+        padding-top: 45px !important;
+    }
+}
+
+@media (max-width: 600px) {
+    .hero-redesign {
+        padding-top: 35px !important;
+    }
+}
+
+.item-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    border-radius: inherit;
+}
+
+/* Login page top-centred logo */
+
+.login-brand {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 35px auto 25px;
+}
+
+.login-brand img {
+    display: block;
+    width: 220px;
+    height: 65px;
+    object-fit: contain;
+}
+
+@media (max-width: 600px) {
+    .login-brand {
+        margin: 25px auto 20px;
+    }
+
+    .login-brand img {
+        width: 180px;
+        height: 55px;
+    }
+}
+
+/* Login page - prevent unnecessary scrolling */
+
+body.login-page {
+    min-height: 100vh;
+    height: 100vh;
+    overflow: hidden;
+}
+
+body.login-page .login-brand {
+    margin: 12px auto 12px;
+}
+
+body.login-page .login-brand img {
+    width: 180px;
+    height: 48px;
+}
+
+body.login-page .login-container {
+    margin-top: 0;
+    margin-bottom: 0;
+    padding: 28px 40px;
+}
+
+@media (max-height: 850px) {
+    body.login-page .login-container {
+        padding: 20px 32px;
+    }
+
+    body.login-page .login-brand {
+        margin: 5px auto;
+    }
+}
+
+@media (max-width: 600px) {
+    body.login-page {
+        overflow-y: auto;
+        height: auto;
+        min-height: 100vh;
+    }
 }

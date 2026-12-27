@@ -124,20 +124,28 @@
                         <!-- CATEGORY VISUAL -->
                         <div class="item-visual">
 
-                            {% if item.category == "Books" %}
-                                <span>📚</span>
+                            {% if item.image_url %}
 
-                            {% elif item.category == "Electronics" %}
-                                <span>💻</span>
-
-                            {% elif item.category == "Stationery" %}
-                                <span>✏️</span>
-
-                            {% elif item.category == "Sports" %}
-                                <span>🏀</span>
+                                <img
+                                    src="{{ item.image_url }}"
+                                    alt="{{ item.title }}"
+                                    class="item-photo"
+                                    loading="lazy"
+                                >
 
                             {% else %}
-                                <span>🎒</span>
+
+                                {% if item.category == "Books" %}
+                                    <span>📚</span>
+                                {% elif item.category == "Electronics" %}
+                                    <span>💻</span>
+                                {% elif item.category == "Stationery" %}
+                                    <span>✏️</span>
+                                {% elif item.category == "Sports" %}
+                                    <span>🏀</span>
+                                {% else %}
+                                    <span>🎒</span>
+                                {% endif %}
 
                             {% endif %}
 

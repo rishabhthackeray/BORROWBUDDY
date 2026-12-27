@@ -1,17 +1,28 @@
+
 /* =========================================================
    BORROWBUDDY — SHARED BRAND & NAVIGATION
    Edit this file for the logo and navbar only.
    Page-specific styling remains in ../style.css.
 ========================================================= */
 
+
+/* =========================
+   BRAND COLORS
+========================= */
+
 :root {
     --bb-burgundy: #70283D;
     --bb-burgundy-hover: #87364F;
     --bb-cream: #FFF9EA;
     --bb-border: #E9D9B2;
-    --bb-text: #70283D;
+    --bb-black: #0A0A0A;
+    --bb-text: #0A0A0A;
     --bb-muted: #81727A;
 }
+
+/* =========================
+   HEADER
+========================= */
 
 .bb-site-header {
     min-height: 82px;
@@ -29,22 +40,48 @@
     backdrop-filter: blur(14px);
 }
 
-.bb-site-header .brand {
-    display: inline-flex;
+/* =========================
+   BORROWBUDDY LOGO
+========================= */
+/* BorrowBuddy PNG Logo */
+
+.brand-logo {
+    display: flex;
     align-items: center;
-    flex: 0 0 auto;
-    color: var(--bb-burgundy);
-    text-decoration: none;
-    font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: 32px;
-    line-height: 1;
-    font-weight: 800;
-    letter-spacing: -1.5px;
+    flex-shrink: 0;
+    height: 65px;
+    overflow: hidden;
 }
 
-.bb-site-header .brand-wordmark { color: var(--bb-burgundy); }
+.brand-logo img {
+    width: 240px;
+    height: 65px;
+    object-fit: contain;
+    display: block;
+}
 
-.bb-main-nav, .bb-header-actions {
+/* Mobile Responsive */
+
+@media (max-width: 768px) {
+    .brand-logo img {
+        width: 200px;
+        height: 55px;
+    }
+}
+
+@media (max-width: 480px) {
+    .brand-logo img {
+        width: 135px;
+        height: 40px;
+    }
+}
+
+/* =========================
+   NAVIGATION
+========================= */
+
+.bb-main-nav,
+.bb-header-actions {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -55,7 +92,7 @@
 .bb-site-header .main-nav a,
 .bb-site-header .nav-login {
     position: relative;
-    color: var(--bb-muted);
+    color: var(--bb-black);
     text-decoration: none;
     font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 12px;
@@ -68,7 +105,9 @@
 
 .bb-site-header .main-nav a:hover,
 .bb-site-header .main-nav a.active,
-.bb-site-header .nav-login:hover { color: var(--bb-burgundy); }
+.bb-site-header .nav-login:hover {
+    color: var(--bb-burgundy);
+}
 
 .bb-site-header .main-nav a::after {
     content: '';
@@ -84,7 +123,13 @@
 }
 
 .bb-site-header .main-nav a:hover::after,
-.bb-site-header .main-nav a.active::after { transform: scaleX(1); }
+.bb-site-header .main-nav a.active::after {
+    transform: scaleX(1);
+}
+
+/* =========================
+   HEADER BUTTON
+========================= */
 
 .bb-site-header .button {
     background: var(--bb-burgundy);
@@ -99,32 +144,111 @@
     text-decoration: none;
     white-space: nowrap;
 }
-.bb-site-header .button:hover { background: var(--bb-burgundy-hover); }
+
+.bb-site-header .button:hover {
+    background: var(--bb-burgundy-hover);
+}
+/* =========================
+   TABLET & MOBILE HEADER
+========================= */
 
 @media (max-width: 850px) {
-    .bb-site-header { flex-wrap: wrap; justify-content: center; gap: 14px 22px; padding: 14px 18px; }
-    .bb-site-header .brand { font-size: 28px; }
-    .bb-main-nav { order: 3; width: 100%; gap: 12px 20px; }
-    .bb-header-actions { gap: 16px; }
+
+    .bb-site-header {
+        display: grid;
+        grid-template-columns: repeat(4, max-content);
+        justify-content: center;
+        align-items: center;
+        column-gap: 14px;
+        row-gap: 14px;
+        min-height: auto;
+        padding: 16px 10px;
+    }
+
+    /* PNG LOGO - FIRST ROW */
+    .bb-site-header .brand-logo {
+        grid-column: 1 / -1;
+        grid-row: 1;
+        justify-self: center;
+    }
+
+    /* Flatten navigation and action wrappers */
+    .bb-site-header .bb-main-nav,
+    .bb-site-header .bb-header-actions {
+        display: contents;
+    }
+
+    /* HOME, EXPLORE, LOGIN, JOIN */
+    .bb-site-header .main-nav a,
+    .bb-site-header .nav-login,
+    .bb-site-header .button {
+        grid-row: 2;
+        justify-self: center;
+        align-self: center;
+        white-space: nowrap;
+    }
+
+    .bb-site-header .main-nav a,
+    .bb-site-header .nav-login {
+        font-size: 10px;
+        letter-spacing: 0;
+    }
+
+    .bb-site-header .button {
+        padding: 10px 12px;
+        font-size: 9px;
+        border-radius: 9px;
+    }
+
+    .bb-site-header .main-nav a::after {
+        bottom: -6px;
+    }
 }
+
+/* =========================
+   SMALL MOBILE
+========================= */
 
 @media (max-width: 480px) {
-    .bb-site-header .brand { font-size: 25px; }
-    .bb-site-header .main-nav a, .bb-site-header .nav-login { font-size: 10px; }
-    .bb-site-header .button { padding: 10px 12px; font-size: 10px; }
-}
-.brand-wordmark {
-    font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: 30px;
-    font-weight: 800;
-    letter-spacing: -1.5px;
-    white-space: nowrap;
+
+    .bb-site-header {
+        column-gap: 10px;
+        row-gap: 14px;
+        padding: 14px 6px;
+    }
+
+
+    .bb-site-header .main-nav a,
+    .bb-site-header .nav-login {
+        font-size: 9px;
+    }
+
+    .bb-site-header .button {
+        padding: 9px 9px;
+        font-size: 8px;
+    }
 }
 
-.brand-borrow {
-    color: #70283D;
-}
+/* =========================
+   VERY SMALL MOBILE
+========================= */
 
-.brand-buddy {
-    color: #91465A;
+@media (max-width: 360px) {
+
+    .bb-site-header {
+        column-gap: 6px;
+        padding-left: 3px;
+        padding-right: 3px;
+    }
+
+
+    .bb-site-header .main-nav a,
+    .bb-site-header .nav-login {
+        font-size: 8px;
+    }
+
+    .bb-site-header .button {
+        padding: 8px 6px;
+        font-size: 7px;
+    }
 }

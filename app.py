@@ -15,6 +15,8 @@ from psycopg.rows import dict_row
 import smtplib
 import secrets
 import click
+import cloudinary
+import cloudinary.uploader
 
 from pathlib import Path
 from functools import wraps
@@ -67,7 +69,18 @@ app.secret_key = os.environ.get(
 
 app.config["MAX_CONTENT_LENGTH"] = 3 * 1024 * 1024
 
-DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
+load_dotenv(override=True)
+
+DATABASE_URL = os.environ.get("DATABASE_URL")
+
+from urllib.parse import urlparse
+
+parsed = urlparse(DATABASE_URL)
+
+print("DATABASE PROTOCOL:", parsed.scheme)
+print("DATABASE USER:", parsed.username)
+print("DATABASE HOST:", parsed.hostname)
+print("DATABASE NAME:", parsed.path)
 
 PRIVATE_UPLOAD_FOLDER = BASE_DIR / "private_uploads"
 
@@ -83,6 +96,13 @@ ALLOWED_EXTENSIONS = {
 OTP_EXPIRY_MINUTES = 10
 
 MAX_OTP_ATTEMPTS = 5
+
+cloudinary.config(
+    cloud_name=os.environ.get("CLOUDINARY_CLOUD_NAME"),
+    api_key=os.environ.get("CLOUDINARY_API_KEY"),
+    api_secret=os.environ.get("CLOUDINARY_API_SECRET"),
+    secure=True
+)
 
 
 # ============================================================
@@ -281,6 +301,11 @@ def create_table():
                 "SELECT column_name AS name FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'items'"
             ).fetchall()
         }
+        if "image_url" not in item_columns:
+            conn.execute("""
+            ALTER TABLE items
+            ADD COLUMN image_url TEXT
+            """)
 
         if "item_condition" not in item_columns:
 
@@ -2022,88 +2047,84 @@ def dashboard():
 # 27. ADD / LIST AN ITEM
 # ============================================================
 
+
 @app.route("/add-item", methods=["GET", "POST"])
 @student_verified_required
 def add_item():
 
     if request.method == "POST":
 
-        title = request.form.get(
-            "title", ""
-        ).strip()
+        title = request.form.get("title", "").strip()
+        category = request.form.get("category", "").strip()
+        description = request.form.get("description", "").strip()
+        item_condition = request.form.get("item_condition", "").strip()
 
-        category = request.form.get(
-            "category", ""
-        ).strip()
-
-        description = request.form.get(
-            "description", ""
-        ).strip()
-
-        item_condition = request.form.get(
-            "item_condition", ""
-        ).strip()
-
-        if not all([
-            title,
-            category,
-            description,
-            item_condition
-        ]):
-
+        if not all([title, category, description, item_condition]):
             flash("Please fill all item details.")
-
             return redirect(url_for("add_item"))
 
         if len(title) > 100:
-
             flash("Item name cannot exceed 100 characters.")
-
             return redirect(url_for("add_item"))
 
         if len(description) > 500:
-
             flash("Description cannot exceed 500 characters.")
-
             return redirect(url_for("add_item"))
 
         if category not in CATEGORY_OPTIONS:
-
             flash("Please select a valid category.")
-
             return redirect(url_for("add_item"))
 
         if item_condition not in CONDITION_OPTIONS:
-
             flash("Please select a valid item condition.")
-
             return redirect(url_for("add_item"))
+
+        # Upload item photo to Cloudinary
+        item_image = request.files.get("item_image")
+        image_url = None
+
+        if item_image and item_image.filename:
+
+            if not allowed_file(item_image.filename):
+                flash("Only JPG, JPEG, PNG and WEBP images are allowed.")
+                return redirect(url_for("add_item"))
+
+            try:
+                upload_result = cloudinary.uploader.upload(
+                    item_image,
+                    folder="borrowbuddy/items",
+                    resource_type="image"
+                )
+
+                image_url = upload_result.get("secure_url")
+
+            except Exception:
+                app.logger.exception("Cloudinary image upload failed.")
+                flash("Image upload failed. Please try again.")
+                return redirect(url_for("add_item"))
 
         conn = get_db()
 
         try:
-
             conn.execute("""
                 INSERT INTO items
-
                 (
                     owner_id,
                     title,
                     category,
                     description,
                     item_condition,
-                    availability
+                    availability,
+                    image_url
                 )
-
-                VALUES (%s, %s, %s, %s, %s, 'Available')
+                VALUES (%s, %s, %s, %s, %s, 'Available', %s)
             """, (
-
                 session["user_id"],
                 title,
                 category,
                 description,
-                item_condition
-
+                item_condition,
+                image_url
             ))
 
             conn.commit()
@@ -2111,24 +2132,18 @@ def add_item():
             flash("Your item has been listed successfully!")
 
         except psycopg.Error:
-
             conn.rollback()
-
             app.logger.exception("Unable to add item.")
-
             flash("Unable to list your item. Please try again.")
-
             return redirect(url_for("add_item"))
 
         finally:
-
             conn.close()
 
         return redirect(url_for("explore"))
 
-    return render_template(
-        "add_item.html"
-    )
+    return render_template("add_item.html")
+
 
 
 # ============================================================
