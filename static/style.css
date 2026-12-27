@@ -2,6 +2,49 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
+/*
+============================================================
+BORROWBUDDY — MASTER STYLESHEET (ORGANISED EDITION)
+
+CONTENTS
+01. Design tokens and theme variables
+02. Reset and global elements
+03. Reusable layout
+04. Header and navigation
+05. Buttons
+06. Homepage hero
+07. Search components
+08. Forms and input fields
+09. Category section
+10. Listings and item cards
+11. Empty states and status
+12. Statistics
+13. Dashboard and panels
+14. Tables
+15. Login and register
+16. Share / CTA banner
+17. Alerts and messages
+18. Footer
+19. General interactive elements
+20. Responsive: tablet
+21. Responsive: mobile
+22. Responsive: small mobile
+23. Explore page overrides
+24. Add-item page overrides
+25. Dashboard page overrides
+26. Brand palette and theme overrides
+27. All-pages consistency overrides
+28. Final responsive and component overrides
+29. Login-page layout adjustments
+
+NOTES
+- Existing CSS selectors and declarations are preserved.
+- Rule order is intentionally preserved because CSS cascade order matters.
+- Page-specific overrides remain after the base styles.
+- This is one complete stylesheet; it does not depend on extra CSS files.
+============================================================
+*/
+
 /* =========================================
    1. DESIGN SYSTEM
 ========================================= */
@@ -2824,10 +2867,6 @@ small {
 ========================================= */
 
 
-
-
-
-
 /* =========================================
    BORROWBUDDY - BUTTER YELLOW & BURGUNDY
    FINAL THEME OVERRIDE
@@ -4202,5 +4241,250 @@ body.login-page .login-container {
         overflow-y: auto;
         height: auto;
         min-height: 100vh;
+    }
+}
+
+
+/* ==========================================
+   BORROWBUDDY LOGIN PAGE
+========================================== */
+
+body.bb-login-page {
+    min-height: 100vh;
+    margin: 0;
+    padding: 30px 20px;
+    box-sizing: border-box;
+    background: #F8EDC8;
+    color: #0A0A0A;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.bb-login-wrapper {
+    width: 100%;
+    max-width: 620px;
+    margin: 0 auto;
+}
+
+/* LOGO */
+
+.bb-login-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0 auto 28px;
+}
+
+.bb-login-brand img {
+    display: block;
+    width: 280px;
+    height: 90px;
+    object-fit: contain;
+}
+
+.bb-login-brand p {
+    margin: 0;
+    color: #806D70;
+    font-size: 13px;
+}
+
+/* LOGIN CARD */
+
+.bb-login-card {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 42px 46px;
+    background: #FFF9EA;
+    border: 1px solid #E9D9B2;
+    border-radius: 24px;
+    box-shadow: 0 14px 40px rgba(112, 40, 61, .07);
+}
+
+/* HEADING */
+
+.bb-login-eyebrow {
+    display: block;
+    margin-bottom: 8px;
+    color: #91465A;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.bb-login-heading h1 {
+    margin: 0 0 10px;
+    color: #70283D;
+    font-size: clamp(34px, 5vw, 46px);
+    font-weight: 800;
+    line-height: 1.15;
+}
+
+.bb-login-heading p {
+    margin: 0;
+    color: #806D70;
+    font-size: 15px;
+}
+
+/* FORM */
+
+.bb-login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 19px;
+    margin-top: 30px;
+}
+
+.bb-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.bb-form-group label {
+    color: #70283D;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.bb-form-group input {
+    width: 100%;
+    height: 58px;
+    box-sizing: border-box;
+    padding: 0 17px;
+    border: 1.5px solid #E9D9B2;
+    border-radius: 12px;
+    background: #FFFCF5;
+    color: #0A0A0A;
+    font-family: inherit;
+    font-size: 15px;
+}
+
+.bb-form-group input:focus {
+    outline: none;
+    border-color: #91465A;
+    box-shadow: 0 0 0 3px rgba(145, 70, 90, .12);
+}
+
+.bb-form-group input::placeholder {
+    color: #A99791;
+}
+
+/* FORGOT PASSWORD */
+
+.bb-forgot-password {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: -8px;
+}
+
+.bb-forgot-password a {
+    color: #70283D;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+/* LOGIN BUTTON */
+
+.bb-login-button {
+    width: 100%;
+    min-height: 58px;
+    border: none;
+    border-radius: 12px;
+    background: #70283D;
+    color: #FFF9EA;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.bb-login-button:hover {
+    background: #552033;
+    transform: translateY(-1px);
+}
+
+/* REGISTER */
+
+.bb-login-register {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 25px;
+    color: #806D70;
+    font-size: 14px;
+}
+
+.bb-login-register a,
+.bb-admin-link a {
+    color: #70283D;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+/* ADMIN */
+
+.bb-admin-link {
+    margin-top: 22px;
+    text-align: center;
+    font-size: 14px;
+}
+
+/* BACK HOME */
+
+.bb-back-home {
+    margin-top: 28px;
+    text-align: center;
+}
+
+.bb-back-home a {
+    color: #806D70;
+    font-size: 14px;
+    text-decoration: none;
+}
+
+/* FOOTER */
+
+.bb-login-footer {
+    margin-top: 20px;
+    color: #806D70;
+    font-size: 12px;
+    text-align: center;
+}
+
+/* FLASH MESSAGE */
+
+.bb-login-messages {
+    margin-top: 18px;
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+    body.bb-login-page {
+        padding: 18px 14px;
+    }
+
+    .bb-login-brand img {
+        width: 230px;
+        height: 75px;
+    }
+
+    .bb-login-card {
+        padding: 28px 22px;
+        border-radius: 19px;
+    }
+
+    .bb-login-heading h1 {
+        font-size: 34px;
+    }
+
+    .bb-login-form {
+        margin-top: 24px;
+    }
+
+    .bb-form-group input {
+        height: 54px;
     }
 }

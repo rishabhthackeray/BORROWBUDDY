@@ -17,6 +17,7 @@ import secrets
 import click
 import cloudinary
 import cloudinary.uploader
+import traceback
 
 from pathlib import Path
 from functools import wraps
@@ -837,275 +838,164 @@ def register():
 
     if request.method == "POST":
 
-        name = " ".join(
-            request.form.get("name", "").split()
-        )
+        name = " ".join(request.form.get("name", "").split())
+        email = request.form.get("email", "").strip().lower()
+        branch = request.form.get("branch", "").strip().upper()
+        year = request.form.get("year", "").strip()
+        roll = request.form.get("roll", "").strip().upper()
+        college_name = request.form.get("college_name", COLLEGE_NAME).strip()
+        student_id_number = request.form.get("student_id_number", "").strip().upper()
+        password = request.form.get("password", "")
+        confirm_password = request.form.get("confirm_password", "")
+        id_card = request.files.get("student_id_card")
 
-        email = request.form.get(
-            "email", ""
-        ).strip().lower()
-
-        branch = request.form.get(
-            "branch", ""
-        ).strip().upper()
-
-        year = request.form.get(
-            "year", ""
-        ).strip()
-
-        roll = request.form.get(
-            "roll", ""
-        ).strip().upper()
-
-        college_name = request.form.get(
-            "college_name", COLLEGE_NAME
-        ).strip()
-
-        student_id_number = request.form.get(
-            "student_id_number", ""
-        ).strip().upper()
-
-        password = request.form.get(
-            "password", ""
-        )
-
-        confirm_password = request.form.get(
-            "confirm_password", ""
-        )
-
-        id_card = request.files.get(
-            "student_id_card"
-        )
-
+        # Validate submitted form data before opening a database connection.
         if not all([
-            name,
-            email,
-            branch,
-            year,
-            roll,
-            college_name,
-            student_id_number,
-            password,
-            confirm_password
+            name, email, branch, year, roll, college_name,
+            student_id_number, password, confirm_password
         ]):
-
             flash("Please fill all required fields.")
-
             return redirect(url_for("register"))
 
         if len(name) > 100 or len(college_name) > 150:
-
             flash("Name or college name is too long.")
-
             return redirect(url_for("register"))
 
         if len(email) > 254 or not re.fullmatch(
-            r"[^\s@]+@[^\s@]+\.[^\s@]+",
-            email
+            r"[^\s@]+@[^\s@]+\.[^\s@]+", email
         ):
-
             flash("Please enter a valid email address.")
-
             return redirect(url_for("register"))
 
         if branch not in BRANCH_OPTIONS:
-
             flash("Please select a valid branch.")
-
             return redirect(url_for("register"))
 
         if year not in YEAR_OPTIONS:
-
             flash("Please select a valid academic batch.")
-
             return redirect(url_for("register"))
 
         if len(roll) > 30 or len(student_id_number) > 50:
-
             flash("Invalid roll number or student ID number.")
-
             return redirect(url_for("register"))
 
         if password != confirm_password:
-
             flash("Passwords do not match.")
-
             return redirect(url_for("register"))
 
         if len(password) < 8:
-
             flash("Password must contain at least 8 characters.")
-
             return redirect(url_for("register"))
 
         if not id_card or not id_card.filename:
-
             flash("Please upload your college ID card.")
-
             return redirect(url_for("register"))
 
         if not allowed_file(id_card.filename):
-
             flash("Upload a JPG, JPEG, PNG or WEBP ID card.")
-
             return redirect(url_for("register"))
 
         conn = get_db()
-
         saved_file = None
+        user_id = None
 
+        # Phase 1: save the account. Email delivery is deliberately kept
+        # outside this transaction so an SMTP failure cannot undo/obscure
+        # a successfully created account or delete its ID-card file.
         try:
-
-            existing_email = conn.execute("""
-                SELECT id FROM users
-                WHERE email = %s
-            """, (email,)).fetchone()
-
+            existing_email = conn.execute(
+                "SELECT id FROM users WHERE email = %s", (email,)
+            ).fetchone()
             if existing_email:
-
                 flash("This email is already registered.")
-
                 return redirect(url_for("register"))
 
-            existing_roll = conn.execute("""
-                SELECT id FROM users
-                WHERE branch = %s
-                AND roll = %s
-            """, (
-                branch,
-                roll
-            )).fetchone()
-
+            existing_roll = conn.execute(
+                "SELECT id FROM users WHERE branch = %s AND roll = %s",
+                (branch, roll)
+            ).fetchone()
             if existing_roll:
-
-                flash(
-                    f"Roll number {roll} is already registered in {branch}."
-                )
-
+                flash(f"Roll number {roll} is already registered in {branch}.")
                 return redirect(url_for("register"))
 
-            existing_student_id = conn.execute("""
-                SELECT id FROM users
-                WHERE student_id_number = %s
-            """, (
-                student_id_number,
-            )).fetchone()
-
+            existing_student_id = conn.execute(
+                "SELECT id FROM users WHERE student_id_number = %s",
+                (student_id_number,)
+            ).fetchone()
             if existing_student_id:
-
                 flash("This student ID number is already registered.")
-
                 return redirect(url_for("register"))
 
             saved_file = save_student_id(id_card)
 
             cursor = conn.execute("""
-
                 INSERT INTO users
                 (
-                    name,
-                    email,
-                    branch,
-                    year,
-                    roll,
-                    password,
-                    college_name,
-                    student_id_number,
-                    id_card_path,
-                    email_verified,
-                    verification_status
+                    name, email, branch, year, roll, password,
+                    college_name, student_id_number, id_card_path,
+                    email_verified, verification_status
                 )
-
                 VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, 0, 'pending')
                 RETURNING id
-
             """, (
-
                 name,
                 email,
                 branch,
                 year,
                 roll,
-
-                generate_password_hash(
-                    password,
-                    method="pbkdf2:sha256"
-                ),
-
+                generate_password_hash(password, method="pbkdf2:sha256"),
                 college_name,
                 student_id_number,
                 saved_file
-
             ))
 
             user_id = cursor.fetchone()["id"]
-
             conn.commit()
 
-            success, message = send_student_otp(
-                user_id,
-                email
-            )
-
-            if not success:
-
-                flash(message)
-
-                return redirect(url_for("login"))
-
-            session.clear()
-
-            session["user_id"] = user_id
-
-            session["user_name"] = name
-
-            flash("Account created! Verify your email using the OTP.")
-
-            return redirect(
-                url_for("verify_student")
-            )
-
         except psycopg.IntegrityError:
-
             conn.rollback()
-
             if saved_file:
-
-                (PRIVATE_UPLOAD_FOLDER / saved_file).unlink(
-                    missing_ok=True
-                )
-
+                (PRIVATE_UPLOAD_FOLDER / saved_file).unlink(missing_ok=True)
             flash(
                 "This email, student ID or branch and roll number "
                 "is already registered."
             )
-
             return redirect(url_for("register"))
 
         except Exception:
-
             conn.rollback()
-
             if saved_file:
-
-                (PRIVATE_UPLOAD_FOLDER / saved_file).unlink(
-                    missing_ok=True
-                )
-
-            app.logger.exception(
-                "Registration failed."
-            )
-
-            flash(
-                "Unable to complete registration. "
-                "Please check email configuration and try again."
-            )
-
+                (PRIVATE_UPLOAD_FOLDER / saved_file).unlink(missing_ok=True)
+            app.logger.exception("Registration database/file step failed.")
+            flash("Unable to create your account. Please try again.")
             return redirect(url_for("register"))
 
         finally:
-
             conn.close()
+
+        # Phase 2: establish the session and send the verification OTP.
+        # If SMTP is down, the account remains created and the user can
+        # request another OTP from the verification page.
+        session.clear()
+        session["user_id"] = user_id
+        session["user_name"] = name
+
+        try:
+            success, message = send_student_otp(user_id, email)
+        except Exception:
+            app.logger.exception("Registration succeeded, but OTP email delivery failed.")
+            flash(
+                "Your account was created, but the verification email could not be sent. "
+                "Please use Resend OTP on the next page."
+            )
+            return redirect(url_for("verify_student"))
+
+        if not success:
+            flash(message)
+            return redirect(url_for("verify_student"))
+
+        flash("Account created! Verify your email using the OTP.")
+        return redirect(url_for("verify_student"))
 
     return render_template(
         "register.html",
