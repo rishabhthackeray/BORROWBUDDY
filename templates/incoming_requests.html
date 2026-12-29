@@ -1,0 +1,169 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Incoming Requests | BorrowBuddy</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="requests-page">
+
+{% include 'partials/navbar.html' %}
+
+<main class="requests-container">
+
+    <p class="eyebrow">BORROWBUDDY COMMUNITY</p>
+
+    <h1>Incoming Requests.</h1>
+
+    <p class="requests-intro">
+        Review the dates and details before accepting a request.
+    </p>
+
+    <h2>
+        Requests for your items
+        <span>{{ incoming|length }} requests received</span>
+    </h2>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <p class="flash-message">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="request-list">
+
+        {% for r in incoming %}
+
+        <article class="request-card">
+
+            <div class="request-card-top">
+
+                <div class="request-item-heading">
+                    <h3>{{ r.item_title }}</h3>
+                    <span class="item-category-tag">
+                        {{ r.category }}
+                    </span>
+                </div>
+
+                <span class="request-status status-{{ r.status }}">
+                    {{ r.status|capitalize }}
+                </span>
+
+            </div>
+
+            <div class="request-detail-grid">
+
+                <p>
+                    <strong>Requested by</strong>
+                    {{ r.requester_name }}
+                </p>
+
+                <p>
+                    <strong>Email</strong>
+                    {{ r.requester_email }}
+                </p>
+
+                <p>
+                    <strong>Branch / Year</strong>
+                    {{ r.requester_branch }} · {{ r.requester_year }}
+                </p>
+
+                <p>
+                    <strong>Pickup date</strong>
+                    {{ r.pickup_date.strftime('%d %b %Y') if r.pickup_date else 'Not provided' }}
+                </p>
+
+                <p>
+                    <strong>Expected return</strong>
+                    {{ r.return_date.strftime('%d %b %Y') if r.return_date else 'Not provided' }}
+                </p>
+
+                <p>
+                    <strong>Request sent</strong>
+                    {{ r.created_at.strftime('%d %b %Y, %I:%M %p') if r.created_at else 'Not available' }}
+                </p>
+
+            </div>
+
+            <div class="request-purpose">
+                <strong>Purpose</strong>
+                <p>{{ r.purpose or 'Not provided' }}</p>
+            </div>
+
+            {% if r.message %}
+                <div class="request-purpose">
+                    <strong>Additional message</strong>
+                    <p>{{ r.message }}</p>
+                </div>
+            {% endif %}
+
+            {% if r.status == 'pending' %}
+
+                <div class="request-actions">
+
+                    <form method="POST"
+                          action="{{ url_for('manage_request', request_id=r.id, action='accept') }}">
+
+                        <button class="request-accept-btn" type="submit">
+                            Accept Request
+                        </button>
+
+                    </form>
+
+                    <form method="POST"
+                          action="{{ url_for('manage_request', request_id=r.id, action='reject') }}">
+
+                        <button class="request-reject-btn" type="submit">
+                            Reject
+                        </button>
+
+                    </form>
+
+                </div>
+
+            {% elif r.status == 'accepted' %}
+
+                <p class="request-result">
+                    You accepted this borrow request.
+                </p>
+
+            {% elif r.status == 'rejected' %}
+
+                <p class="request-result">
+                    This request was rejected.
+                </p>
+
+            {% endif %}
+
+        </article>
+
+        {% else %}
+
+        <div class="requests-empty">
+
+            <h3>No requests yet</h3>
+
+            <p>
+                When someone requests one of your listed items,
+                their request will appear here.
+            </p>
+
+            <a href="{{ url_for('explore') }}">
+                Explore Campus Items
+            </a>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</main>
+
+</body>
+</html>

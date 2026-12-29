@@ -184,6 +184,17 @@
                                 <span class="available-status">
                                     <span class="status-dot"></span>
                                     {{ item.availability }}
+
+                                {% if session.get('user_id') and session.get('user_id') != item.owner_id %}
+    <a href="{{ url_for('request_item', item_id=item.id) }}"
+       class="request-btn">
+        Request to Borrow
+    </a>
+{% elif not session.get('user_id') %}
+    <a href="{{ url_for('login') }}" class="request-btn">
+        Login to Request
+    </a>
+{% endif %}
                                 </span>
 
                             </div>

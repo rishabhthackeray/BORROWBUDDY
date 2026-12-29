@@ -141,7 +141,10 @@
                             id="item_image"
                             name="item_image"
                             accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                            required
                         >
+                        <img id="item-image-preview" class="item-image-preview"
+                             alt="Selected item photo preview" hidden>
 
                         <small>Upload a clear photo of your item. JPG, PNG or WEBP.</small>
 
@@ -202,6 +205,27 @@
 
     </main>
 
+    <script>
+        const photoInput = document.getElementById("item_image");
+        const photoPreview = document.getElementById("item-image-preview");
+
+        photoInput.addEventListener("change", function () {
+            const file = this.files && this.files[0];
+            if (!file) {
+                photoPreview.removeAttribute("src");
+                photoPreview.hidden = true;
+                return;
+            }
+            if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+                alert("Choose a JPG, PNG or WEBP image.");
+                this.value = "";
+                photoPreview.hidden = true;
+                return;
+            }
+            photoPreview.src = URL.createObjectURL(file);
+            photoPreview.hidden = false;
+        });
+    </script>
 
     <!-- FOOTER -->
     <footer class="site-footer add-item-footer">

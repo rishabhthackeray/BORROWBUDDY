@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Request to Borrow | BorrowBuddy</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="request-form-page">
+    {% include 'partials/navbar.html' %}
+    <main class="request-form-container">
+        <p class="eyebrow">BORROW FROM YOUR CAMPUS</p>
+        <h1>Request to Borrow<span>.</span></h1>
+        <p class="request-form-intro">Share your plan with the owner. They will review your dates and purpose.</p>
+
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            {% for message in messages %}<p class="flash-message">{{ message }}</p>{% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <section class="request-item-summary">
+            {% if item.image_url %}
+                <img src="{{ item.image_url }}" alt="{{ item.title }}">
+            {% endif %}
+            <div>
+                <h2>{{ item.title }}</h2>
+                <p>{{ item.description }}</p>
+                <small>Listed by {{ item.owner_name }} · {{ item.item_condition }}</small>
+            </div>
+        </section>
+
+        <form method="POST" class="request-details-form">
+            <div class="request-date-grid">
+                <div class="form-group">
+                    <label for="pickup_date">Pickup date</label>
+                    <input type="date" id="pickup_date" name="pickup_date"
+                           min="{{ today }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="return_date">Expected return date</label>
+                    <input type="date" id="return_date" name="return_date"
+                           min="{{ today }}" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="purpose">Why do you need this item?</label>
+                <textarea id="purpose" name="purpose" maxlength="300"
+                          placeholder="For example: I need this textbook to prepare for my upcoming exam."
+                          required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="message">Additional message <span>(optional)</span></label>
+                <textarea id="message" name="message" maxlength="1000"
+                          placeholder="Add any other details for the owner..."></textarea>
+            </div>
+
+            <button type="submit" class="button">Send Borrow Request →</button>
+            <a class="request-cancel-link" href="{{ url_for('explore') }}">Cancel</a>
+        </form>
+    </main>
+    <script>
+        const pickup = document.getElementById("pickup_date");
+        const returned = document.getElementById("return_date");
+        pickup.addEventListener("change", () => {
+            returned.min = pickup.value || "{{ today }}";
+            if (returned.value && returned.value <= pickup.value) {
+                returned.value = "";
+            }
+        });
+    </script>
+</body>
+</html>

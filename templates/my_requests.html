@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Requests | BorrowBuddy</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="requests-page">
+{% include 'partials/navbar.html' %}
+<main class="requests-container">
+    <p class="eyebrow">YOUR BORROWING ACTIVITY</p>
+    <h1>My Requests.</h1>
+    <p class="requests-intro">Track the items you've requested and the owner's response.</p>
+    <h2>Requested Items <span>{{ requests|length }} requests</span></h2>
+    <div class="request-list">
+    {% for r in requests %}
+        <article class="request-card">
+            <div class="request-card-top">
+                <div><span class="item-category-tag">{{ r.category }}</span><h3>{{ r.item_title }}</h3></div>
+                <span class="request-status status-{{ r.status }}">{{ r.status|capitalize }}</span>
+            </div>
+            <div class="request-detail-grid">
+                <p><strong>Owner</strong>{{ r.owner_name }}</p>
+                <p><strong>Contact</strong>{{ r.owner_email }}</p>
+                <p><strong>Pickup date</strong>{{ r.pickup_date.strftime('%d %b %Y') if r.pickup_date else 'Not provided' }}</p>
+                <p><strong>Expected return</strong>{{ r.return_date.strftime('%d %b %Y') if r.return_date else 'Not provided' }}</p>
+                <p><strong>Requested on</strong>{{ r.created_at.strftime('%d %b %Y') if r.created_at else 'Date unavailable' }}</p>
+            </div>
+            <div class="request-purpose"><strong>Purpose</strong><p>{{ r.purpose or 'Not provided' }}</p></div>
+            {% if r.message %}<div class="request-purpose"><strong>Your message</strong><p>{{ r.message }}</p></div>{% endif %}
+            {% if r.status == 'pending' %}<p class="request-result">Waiting for the owner to respond.</p>
+            {% elif r.status == 'accepted' %}<p class="request-result">Your request has been accepted!</p>
+            {% elif r.status == 'rejected' %}<p class="request-result">The owner declined this request.</p>{% endif %}
+        </article>
+    {% else %}
+        <div class="requests-empty"><h3>No requests yet</h3><p>Explore campus listings and request something you need.</p><a href="{{ url_for('explore') }}">Explore Items</a></div>
+    {% endfor %}
+    </div>
+</main>
+</body>
+</html>
