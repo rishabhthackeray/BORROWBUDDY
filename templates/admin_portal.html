@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BorrowBuddy Admin</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin-portal.css') }}">
+</head>
+<body>
+<div class="admin-shell">
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('admin_portal.dashboard') }}"><span>borrow</span><b>buddy</b><small>ADMIN CONSOLE</small></a>
+    <nav>
+      <p class="nav-label">OVERVIEW</p>
+      <a class="{{ 'active' if page=='dashboard' else '' }}" href="{{ url_for('admin_portal.dashboard') }}">Dashboard</a>
+      <p class="nav-label">STUDENT MANAGEMENT</p>
+      <a class="{{ 'active' if page=='students' else '' }}" href="{{ url_for('admin_portal.students') }}">All students</a>
+      <a href="{{ url_for('admin_portal.students',status='verified') }}">Verified students</a>
+      <a href="{{ url_for('admin_verifications') }}">Pending verifications</a>
+      <a href="{{ url_for('admin_portal.students',status='rejected') }}">Rejected students</a>
+      <a href="{{ url_for('admin_portal.students',status='suspended') }}">Suspended accounts</a>
+      <p class="nav-label">MARKETPLACE</p>
+      <a class="{{ 'active' if page=='listings' else '' }}" href="{{ url_for('admin_portal.listings') }}">All listings</a>
+      <a href="{{ url_for('admin_portal.listings',state='Available') }}">Available listings</a>
+      <a href="{{ url_for('admin_portal.listings',state='Unavailable') }}">Unavailable listings</a>
+      <a class="{{ 'active' if page=='requests' else '' }}" href="{{ url_for('admin_portal.requests') }}">Borrow requests</a>
+      <a class="{{ 'active' if page=='categories' else '' }}" href="{{ url_for('admin_portal.categories') }}">Categories</a>
+      <p class="nav-label">COMMUNICATION</p>
+      <a class="{{ 'active' if page=='announcements' else '' }}" href="{{ url_for('admin_portal.announcements') }}">Announcements</a>
+      <p class="nav-label">SYSTEM</p>
+      <a class="{{ 'active' if page=='activity' else '' }}" href="{{ url_for('admin_portal.activity') }}">Admin activity logs</a>
+      <a class="{{ 'active' if page=='settings' else '' }}" href="{{ url_for('admin_portal.settings') }}">Website settings</a>
+    </nav>
+    <a class="logout" href="{{ url_for('logout') }}">Log out</a>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div><span class="eyebrow">BORROWBUDDY CONTROL ROOM</span><h1>{{ {'dashboard':'Dashboard','students':'Student management','listings':'Marketplace listings','requests':'Borrow requests','categories':'Categories','announcements':'Announcements','settings':'Website settings','activity':'Admin activity logs'}[page] }}</h1></div><div class="admin-pill">{{ session.get('admin_name','Administrator') }}</div></header>
+    {% with messages=get_flashed_messages() %}{% if messages %}<div class="flash">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}{% endwith %}
+
+    {% if page == 'dashboard' %}
+      <section class="stats">
+      {% for label,key in [('Total students','students'),('Verified students','verified'),('Pending verifications','pending'),('Rejected students','rejected'),('Suspended accounts','suspended'),('Total listings','listings'),('Available listings','available'),('Unavailable listings','unavailable'),('Borrow requests','requests'),('Pending requests','pending_requests')] %}
+        <article class="stat"><span>{{ label }}</span><strong>{{ stats[key] }}</strong></article>
+      {% endfor %}
+      </section>
+      <section class="panel"><h2>Recent admin activity</h2>{% if recent %}<div class="table-wrap"><table><tr><th>Admin</th><th>Action</th><th>Target</th><th>When</th></tr>{% for r in recent %}<tr><td>{{ r.admin_name or 'System' }}</td><td>{{ r.action }}</td><td>{{ r.target_type or '—' }} {{ r.target_id or '' }}</td><td>{{ r.created_at }}</td></tr>{% endfor %}</table></div>{% else %}<p class="muted">No admin actions recorded yet.</p>{% endif %}</section>
+    {% elif page == 'students' %}
+      <form class="toolbar" method="get"><input name="q" value="{{ q }}" placeholder="Search name, email, student ID or roll"><select name="status"><option value="all">All statuses</option>{% for s in ['verified','pending','rejected','suspended'] %}<option value="{{ s }}" {{ 'selected' if status==s else '' }}>{{ s|title }}</option>{% endfor %}</select><button>Search</button></form>
+      <section class="panel"><div class="table-wrap"><table><tr><th>Student</th><th>College details</th><th>Verification</th><th>Account</th><th>Admin action</th></tr>{% for r in rows %}<tr><td><b>{{ r.name }}</b><small>{{ r.email }}</small><small>ID: {{ r.student_id_number or '—' }}</small></td><td>{{ r.branch }} · {{ r.year }}<small>Roll: {{ r.roll }}</small></td><td>{{ r.verification_status }}<small>Email verified: {{ 'Yes' if r.email_verified else 'No' }}</small></td><td>{{ 'Suspended' if r.is_suspended else 'Active' }}</td><td>{% if r.is_suspended %}<form method="post" action="{{ url_for('admin_portal.unsuspend_student',user_id=r.id) }}"><button class="secondary">Reactivate</button></form>{% else %}<form method="post" action="{{ url_for('admin_portal.suspend_student',user_id=r.id) }}" onsubmit="return confirm('Suspend this account?')"><input name="reason" placeholder="Reason (required)" required><button class="danger">Suspend</button></form>{% endif %}</td></tr>{% else %}<tr><td colspan="5">No students found.</td></tr>{% endfor %}</table></div></section>
+    {% elif page == 'listings' %}
+      <form class="toolbar" method="get"><input name="q" value="{{ q }}" placeholder="Search listing or owner"><select name="state"><option value="all">All availability</option><option {{ 'selected' if state=='Available' else '' }}>Available</option><option {{ 'selected' if state=='Unavailable' else '' }}>Unavailable</option></select><button>Search</button></form>
+      <section class="panel"><div class="table-wrap"><table><tr><th>Item</th><th>Owner</th><th>Category</th><th>Availability</th><th>Action</th></tr>{% for r in rows %}<tr><td><b>{{ r.title }}</b><small>#{{ r.id }} · {{ r.item_condition }}</small></td><td>{{ r.owner_name }}<small>{{ r.owner_email }}</small></td><td>{{ r.category }}</td><td>{{ r.availability }}</td><td><form method="post" action="{{ url_for('admin_portal.listing_availability',item_id=r.id) }}"><input type="hidden" name="availability" value="{{ 'Unavailable' if r.availability=='Available' else 'Available' }}"><button class="secondary">Mark {{ 'unavailable' if r.availability=='Available' else 'available' }}</button></form></td></tr>{% else %}<tr><td colspan="5">No listings found.</td></tr>{% endfor %}</table></div></section>
+    {% elif page == 'requests' %}
+      <form class="toolbar" method="get"><select name="status"><option value="all">All requests</option>{% for s in ['pending','accepted','rejected'] %}<option value="{{ s }}" {{ 'selected' if status==s else '' }}>{{ s|title }}</option>{% endfor %}</select><button>Filter</button></form>
+      <section class="panel"><div class="table-wrap"><table><tr><th>Item</th><th>Requester</th><th>Owner</th><th>Borrow dates</th><th>Status</th><th>Created</th></tr>{% for r in rows %}<tr><td>{{ r.item_title }}<small>#{{ r.id }}</small></td><td>{{ r.requester_name }}</td><td>{{ r.owner_name }}</td><td>{{ r.pickup_date or '—' }} → {{ r.return_date or '—' }}</td><td><span class="status">{{ r.status }}</span></td><td>{{ r.created_at }}</td></tr>{% else %}<tr><td colspan="6">No borrow requests found.</td></tr>{% endfor %}</table></div></section>
+    {% elif page == 'categories' %}
+      <section class="panel"><h2>Add a category</h2><form class="toolbar" method="post" action="{{ url_for('admin_portal.add_category') }}"><input name="name" placeholder="Category name" required maxlength="40"><button>Add category</button></form><p class="muted">The existing student listing form uses CATEGORY_OPTIONS in app.py. New categories must also be added there before students can publish listings under them.</p></section>
+      <section class="panel"><div class="table-wrap"><table><tr><th>Category</th><th>Listings</th><th>Visibility</th><th>Action</th></tr>{% for r in rows %}<tr><td>{{ r.name }}</td><td>{{ r.listing_count }}</td><td>{{ 'Active' if r.is_active else 'Hidden' }}</td><td><form method="post" action="{{ url_for('admin_portal.toggle_category',category_id=r.id) }}"><button class="secondary">{{ 'Hide' if r.is_active else 'Activate' }}</button></form></td></tr>{% endfor %}</table></div></section>
+    {% elif page == 'announcements' %}
+      <section class="panel"><h2>Publish an announcement</h2><form class="stack-form" method="post"><input name="title" maxlength="120" placeholder="Announcement title" required><textarea name="body" rows="4" placeholder="Write the announcement..." required></textarea><select name="audience"><option value="all">All students</option><option value="verified">Verified students</option><option value="pending">Pending verification</option></select><button>Publish announcement</button></form><p class="muted">Announcements are saved and published in the admin database. A student-facing announcement feed still needs to be added to the student pages.</p></section>
+      <section class="panel"><h2>Published and draft announcements</h2><div class="table-wrap"><table><tr><th>Title</th><th>Audience</th><th>Status</th><th>Created</th><th>Action</th></tr>{% for r in rows %}<tr><td>{{ r.title }}<small>{{ r.body|truncate(100) }}</small></td><td>{{ r.audience }}</td><td>{{ 'Published' if r.is_published else 'Hidden' }}</td><td>{{ r.created_at }}</td><td><form method="post" action="{{ url_for('admin_portal.toggle_announcement',announcement_id=r.id) }}"><button class="secondary">{{ 'Unpublish' if r.is_published else 'Publish' }}</button></form></td></tr>{% else %}<tr><td colspan="5">No announcements yet.</td></tr>{% endfor %}</table></div></section>
+    {% elif page == 'settings' %}
+      <section class="panel"><h2>Website controls</h2><form class="stack-form" method="post"><label>Website name<input name="site_name" value="{{ settings.get('site_name','BorrowBuddy') }}"></label><label class="check"><input type="checkbox" name="registration_enabled" {{ 'checked' if settings.get('registration_enabled','true')=='true' else '' }}> Registration enabled</label><label class="check"><input type="checkbox" name="listing_enabled" {{ 'checked' if settings.get('listing_enabled','true')=='true' else '' }}> New listings enabled</label><label class="check"><input type="checkbox" name="maintenance_mode" {{ 'checked' if settings.get('maintenance_mode','false')=='true' else '' }}> Maintenance mode flag</label><button>Save settings</button></form><p class="muted">These settings are stored safely. The three feature flags are not enforced until matching guards are added to registration, listing and request routes. No site behaviour is silently disabled by this screen.</p></section>
+    {% elif page == 'activity' %}
+      <section class="panel"><div class="table-wrap"><table><tr><th>Time</th><th>Admin</th><th>Action</th><th>Target</th><th>Details</th></tr>{% for r in rows %}<tr><td>{{ r.created_at }}</td><td>{{ r.admin_name or 'Deleted admin' }}</td><td>{{ r.action }}</td><td>{{ r.target_type or '—' }} {{ r.target_id or '' }}</td><td>{{ r.details or '—' }}</td></tr>{% else %}<tr><td colspan="5">No activity recorded.</td></tr>{% endfor %}</table></div></section>
+    {% endif %}
+    <footer>BorrowBuddy · Admin workspace · Student data is confidential</footer>
+  </main>
+</div>
+</body>
+</html>

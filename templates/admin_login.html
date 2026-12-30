@@ -4,30 +4,32 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BorrowBuddy | Admin Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/brand-nav.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/brand-nav.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='admin.css', v='admin-refresh-1') }}">
 </head>
-<body class="auth-page">
-  <main class="auth-container">
-    <section class="auth-card">
-      <p class="eyebrow">BORROWBUDDY · ADMINISTRATION</p>
-      <h1>Administrator login</h1>
-      <p>Sign in with your pre-registered, authorised administrator account.</p>
-      {% with messages = get_flashed_messages() %}
-        {% if messages %}{% for message in messages %}<p class="flash-message">{{ message }}</p>{% endfor %}{% endif %}
-      {% endwith %}
-      <form method="POST" action="{{ url_for('admin_login') }}">
-        <label for="admin-email">Admin email</label>
-        <input id="admin-email" type="email" name="email" placeholder="admin@college.edu" autocomplete="username" required>
-        <label for="admin-password">Password</label>
-        <input id="admin-password" type="password" name="password" placeholder="Enter your password" autocomplete="current-password" required>
-        <button type="submit">Sign in to admin</button>
-      </form>
-      <p class="auth-switch"><a href="{{ url_for('login') }}">Student login</a></p>
-      <a href="{{ url_for('home') }}">Back to Home</a>
+<body class="bb-admin-login-page">
+  <main class="admin-login-layout">
+    <section class="admin-login-aside">
+      <a class="admin-brand admin-login-brand" href="{{ url_for('home') }}"><span>borrow</span><b>buddy</b><small>ADMIN CONSOLE</small></a>
+      <div class="admin-login-message"><p class="admin-kicker">CAMPUS SHARING, BUILT ON TRUST</p><h1>Good things are better shared.</h1><p>Manage student verification and help keep the BorrowBuddy community safe.</p><div class="admin-login-decoration"><span></span><span></span><span></span></div></div>
+      <p class="admin-aside-foot">BORROWBUDDY · ADMINISTRATION</p>
+    </section>
+    <section class="admin-login-panel">
+      <div class="admin-login-card">
+        <div class="admin-login-icon">⌑</div><p class="admin-kicker">RESTRICTED ACCESS</p><h2>Welcome back</h2><p class="admin-login-subtitle">Sign in with your authorised administrator account.</p>
+        {% with messages = get_flashed_messages() %}{% if messages %}<div class="admin-flashes">{% for message in messages %}<div class="admin-flash">{{ message }}</div>{% endfor %}</div>{% endif %}{% endwith %}
+        <form method="POST" action="{{ url_for('admin_login') }}" class="admin-login-form">
+          <label for="admin-email">Admin email</label><input id="admin-email" type="email" name="email" placeholder="admin@college.edu" autocomplete="username" required>
+          <label for="admin-password">Password</label><input id="admin-password" type="password" name="password" placeholder="Enter your password" autocomplete="current-password" required>
+          <button type="submit">Sign in to admin <span>→</span></button>
+        </form>
+        <div class="admin-login-links"><a href="{{ url_for('login') }}">Student login</a><a href="{{ url_for('home') }}">Back to website</a></div>
+        <p class="admin-login-security">Protected administrator access. Do not share your credentials.</p>
+      </div>
     </section>
   </main>
 </body>
