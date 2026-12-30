@@ -8,12 +8,28 @@
 
     <title>BorrowBuddy | Register</title>
 
+    <!-- MAIN WEBSITE CSS -->
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}">
+
+    <!-- GOOGLE FONT -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/brand-nav.css') }}">
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <!-- BRAND CSS -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/brand-nav.css') }}">
+
+    <!-- GLOBAL THEME CSS -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='theme.css') }}">
+
+    <!-- GLOBAL THEME JS -->
+    <script src="{{ url_for('static', filename='theme.js') }}"></script>
+
 </head>
 
 <body class="auth-page">
@@ -22,29 +38,59 @@
 
     <div class="auth-card">
 
+        <!-- HEADING -->
         <h1>Create Account</h1>
 
         <p>Join your campus sharing community.</p>
 
-        <!-- FLASH MESSAGES -->
 
+        <!-- THEME SELECTOR -->
+        <div class="bb-theme-control">
+
+            <label for="bb-register-theme">
+                THEME
+            </label>
+
+            <select
+                id="bb-register-theme"
+                class="bb-theme-select"
+                aria-label="Choose website theme">
+
+                <option value="system">System Default</option>
+                <option value="light">Light Mode</option>
+                <option value="dark">Dark Mode</option>
+
+            </select>
+
+        </div>
+
+
+        <!-- FLASH MESSAGES -->
         {% with messages = get_flashed_messages() %}
+
             {% if messages %}
+
                 {% for message in messages %}
-                    <p class="flash-message">{{ message }}</p>
+
+                    <p class="flash-message">
+                        {{ message }}
+                    </p>
+
                 {% endfor %}
+
             {% endif %}
+
         {% endwith %}
 
 
         <!-- REGISTRATION FORM -->
+        <form
+            action="{{ url_for('register') }}"
+            method="POST"
+            enctype="multipart/form-data">
 
-        <form action="{{ url_for('register') }}"
-              method="POST"
-              enctype="multipart/form-data">
 
             <!-- FULL NAME -->
-
             <label>Full Name</label>
 
             <input
@@ -57,7 +103,6 @@
 
 
             <!-- COLLEGE EMAIL -->
-
             <label>College Email</label>
 
             <input
@@ -70,7 +115,6 @@
 
 
             <!-- COLLEGE NAME -->
-
             <label>College Name</label>
 
             <input
@@ -83,7 +127,6 @@
 
 
             <!-- BRANCH -->
-
             <label>Branch</label>
 
             <select name="branch" required>
@@ -93,16 +136,17 @@
                 </option>
 
                 {% for branch in branch_options %}
+
                     <option value="{{ branch }}">
                         {{ branch }}
                     </option>
+
                 {% endfor %}
 
             </select>
 
 
             <!-- ACADEMIC BATCH -->
-
             <label>Academic Batch</label>
 
             <select name="year" required>
@@ -112,16 +156,17 @@
                 </option>
 
                 {% for year in year_options %}
+
                     <option value="{{ year }}">
                         {{ year }}
                     </option>
+
                 {% endfor %}
 
             </select>
 
 
             <!-- ROLL NUMBER -->
-
             <label>Roll Number</label>
 
             <input
@@ -134,7 +179,6 @@
 
 
             <!-- STUDENT ID NUMBER -->
-
             <label>Student ID Number</label>
 
             <input
@@ -147,7 +191,6 @@
 
 
             <!-- COLLEGE ID CARD -->
-
             <label>Upload College ID Card</label>
 
             <input
@@ -164,33 +207,50 @@
 
 
             <!-- PASSWORD -->
+<label>Password</label>
 
-            <label>Password</label>
+<div class="password-input-wrap">
+    <input
+        type="password"
+        id="register-password"
+        name="password"
+        placeholder="Create a password"
+        minlength="8"
+        required
+    >
 
-            <input
-                type="password"
-                name="password"
-                placeholder="Create a password"
-                minlength="8"
-                required
-            >
+    <button type="button"
+            class="password-toggle"
+            data-password-toggle
+            aria-label="Show password">
+        👁
+    </button>
+</div>
 
 
             <!-- CONFIRM PASSWORD -->
+<label>Confirm Password</label>
 
-            <label>Confirm Password</label>
+<div class="password-input-wrap">
+    <input
+        type="password"
+        id="confirm-password"
+        name="confirm_password"
+        placeholder="Confirm your password"
+        minlength="8"
+        required
+    >
 
-            <input
-                type="password"
-                name="confirm_password"
-                placeholder="Confirm your password"
-                minlength="8"
-                required
-            >
+    <button type="button"
+            class="password-toggle"
+            data-password-toggle
+            aria-label="Show password">
+        👁
+    </button>
+</div>
 
 
             <!-- SUBMIT -->
-
             <button type="submit">
                 Create Account
             </button>
@@ -199,7 +259,6 @@
 
 
         <!-- LOGIN LINK -->
-
         <p class="auth-switch">
 
             Already have an account?
@@ -211,6 +270,7 @@
         </p>
 
 
+        <!-- HOME LINK -->
         <a href="{{ url_for('home') }}">
             Back to Home
         </a>
@@ -218,6 +278,6 @@
     </div>
 
 </div>
-
+<script src="{{ url_for('static', filename='password-toggle.js') }}" defer></script>
 </body>
 </html>

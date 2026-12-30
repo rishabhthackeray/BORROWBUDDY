@@ -1,38 +1,51 @@
 
 (function () {
-    const STORAGE_KEY = "borrowbuddy-theme";
-    const validThemes = ["light", "dark", "system"];
+    "use strict";
 
+    const STORAGE_KEY = "borrowbuddy-theme";
+    const VALID_THEMES = ["light", "dark", "system"];
+
+    // Default to System unless a choice exists in this browser session.
     function getPreference() {
         try {
-            const saved = localStorage.getItem(STORAGE_KEY);
-            return validThemes.includes(saved) ? saved : "system";
-        } catch {
+            const savedTheme = sessionStorage.getItem(STORAGE_KEY);
+
+            return VALID_THEMES.includes(savedTheme)
+                ? savedTheme
+                : "system";
+        } catch (error) {
             return "system";
         }
     }
 
-    function applyTheme(preference) {
-        const systemDark = window.matchMedia &&
-            window.matchMedia("(prefers-color-scheme: dark)").matches;
+    // Detect the device's current theme.
+    function getSystemTheme() {
+        return window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches
+                ? "dark"
+                : "light";
+    }
 
+    // Apply the selected theme across the website.
+    function applyTheme(preference) {
         const actualTheme = preference === "system"
-            ? (systemDark ? "dark" : "light")
+            ? getSystemTheme()
             : preference;
 
         document.documentElement.dataset.theme = actualTheme;
         document.documentElement.dataset.themeChoice = preference;
 
-        document.querySelectorAll(".bb-theme-select").forEach(select => {
+        document.querySelectorAll(".bb-theme-select").forEach(function (select) {
             select.value = preference;
         });
     }
 
+    // Save the selection for the current browser session.
     function saveTheme(preference) {
-        if (!validThemes.includes(preference)) return;
+        if (!VALID_THEMES.includes(preference)) return;
 
         try {
-            localStorage.setItem(STORAGE_KEY, preference);
+            sessionStorage.setItem(STORAGE_KEY, preference);
         } catch (error) {
             console.warn("Could not save BorrowBuddy theme preference.");
         }
@@ -40,30 +53,42 @@
         applyTheme(preference);
     }
 
-    // Apply the saved preference immediately.
+    // Apply the theme immediately.
     applyTheme(getPreference());
 
-    // Connect all theme selectors on the page.
-    document.addEventListener("DOMContentLoaded", function () {
-        document.querySelectorAll(".bb-theme-select").forEach(select => {
+    // Connect all theme selectors.
+    function initializeThemeSelectors() {
+        document.querySelectorAll(".bb-theme-select").forEach(function (select) {
             select.value = getPreference();
 
             select.addEventListener("change", function () {
                 saveTheme(this.value);
             });
         });
-    });
+    }
 
-    // Follow device changes while System Default is selected.
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initializeThemeSelectors);
+    } else {
+        initializeThemeSelectors();
+    }
+
+    // Follow device theme changes whenever System is selected.
     if (window.matchMedia) {
         const systemPreference = window.matchMedia(
             "(prefers-color-scheme: dark)"
         );
 
-        systemPreference.addEventListener("change", function () {
+        function handleSystemChange() {
             if (getPreference() === "system") {
                 applyTheme("system");
             }
-        });
+        }
+
+        if (systemPreference.addEventListener) {
+            systemPreference.addEventListener("change", handleSystemChange);
+        } else if (systemPreference.addListener) {
+            systemPreference.addListener(handleSystemChange);
+        }
     }
 })();

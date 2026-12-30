@@ -1,18 +1,33 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#FFF9EA">
-  <title>BorrowBuddy | Share more. Own less.</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+ <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#FFF9EA">
+
+    <title>BorrowBuddy | Share more. Own less.</title>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/brand-nav.css') }}">
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <!-- MAIN WEBSITE CSS -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <!-- BRAND NAVIGATION CSS -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/brand-nav.css') }}">
+
+    <!-- GLOBAL THEME CSS - KEEP LAST -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='theme.css') }}?v=3">
+
+    <!-- GLOBAL THEME JS -->
+    <script src="{{ url_for('static', filename='theme.js') }}?v=4" defer></script>
 </head>
 <body>
 {% include 'partials/navbar.html' %}

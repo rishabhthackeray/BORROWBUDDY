@@ -1,6 +1,7 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,7 +12,7 @@
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}">
 
-    <!-- Brand and navbar CSS -->
+    <!-- Brand CSS -->
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/brand-nav.css') }}">
 
@@ -21,6 +22,14 @@
 
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
           rel="stylesheet">
+
+    <!-- GLOBAL THEME CSS -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='theme.css') }}">
+
+    <!-- GLOBAL THEME JS -->
+    <script src="{{ url_for('static', filename='theme.js') }}"></script>
+
 </head>
 
 <body class="bb-login-page">
@@ -29,48 +38,89 @@
 
         <!-- BRAND LOGO -->
         <header class="bb-login-brand">
+
             <a href="{{ url_for('home') }}">
                 <img
                     src="{{ url_for('static', filename='images/borrowbuddy-logo.png') }}"
                     alt="BorrowBuddy Logo">
             </a>
+
             <p>Borrow. Share. Connect.</p>
+
         </header>
+
+
+        <!-- THEME SELECTOR -->
+        <div class="bb-theme-control">
+
+            <label for="bb-login-theme">
+                THEME
+            </label>
+
+            <select
+                id="bb-login-theme"
+                class="bb-theme-select"
+                aria-label="Choose website theme">
+
+                <option value="system">System Default</option>
+                <option value="light">Light Mode</option>
+                <option value="dark">Dark Mode</option>
+
+            </select>
+
+        </div>
 
 
         <!-- LOGIN CARD -->
         <section class="bb-login-card">
 
             <div class="bb-login-heading">
-                <span class="bb-login-eyebrow">WELCOME BACK</span>
+
+                <span class="bb-login-eyebrow">
+                    WELCOME BACK
+                </span>
+
                 <p>
                     Good to see you again.
                     Log in to continue.
                 </p>
+
             </div>
 
 
             <!-- FLASH MESSAGES -->
             {% with messages = get_flashed_messages() %}
+
                 {% if messages %}
+
                     <div class="bb-login-messages">
+
                         {% for message in messages %}
+
                             <p class="flash-message">
                                 {{ message }}
                             </p>
+
                         {% endfor %}
+
                     </div>
+
                 {% endif %}
+
             {% endwith %}
 
 
             <!-- LOGIN FORM -->
-            <form action="{{ url_for('login') }}"
-                  method="POST"
-                  class="bb-login-form">
+            <form
+                action="{{ url_for('login') }}"
+                method="POST"
+                class="bb-login-form">
 
                 <div class="bb-form-group">
-                    <label for="email">Email Address</label>
+
+                    <label for="email">
+                        Email Address
+                    </label>
 
                     <input
                         type="email"
@@ -79,26 +129,44 @@
                         placeholder="Enter your college email"
                         autocomplete="email"
                         required>
+
                 </div>
 
 
                 <div class="bb-form-group">
-                    <label for="password">Password</label>
 
-                    <input
-                        type="password"
-                        id="password"
-                        name="password"
-                        placeholder="Enter your password"
-                        autocomplete="current-password"
-                        required>
+                    <label for="password">
+                        Password
+                    </label>
+
+                    
+                        <div class="password-input-wrap">
+    <input
+        type="password"
+        id="password"
+        name="password"
+        placeholder="Enter your password"
+        autocomplete="current-password"
+        required>
+
+    <button type="button"
+            class="password-toggle"
+            data-password-toggle
+            aria-label="Show password">
+        👁
+    </button>
+</div>
+
                 </div>
 
 
+                <!-- FORGOT PASSWORD -->
                 <div class="bb-forgot-password">
+
                     <a href="{{ url_for('forgot_password') }}">
                         Forgot Password?
                     </a>
+
                 </div>
 
 
@@ -111,27 +179,33 @@
 
             <!-- REGISTER LINK -->
             <div class="bb-login-register">
+
                 <span>Don't have an account?</span>
 
                 <a href="{{ url_for('register') }}">
                     Register
                 </a>
+
             </div>
 
 
             <!-- ADMIN LOGIN -->
             <div class="bb-admin-link">
+
                 <a href="{{ url_for('admin_login') }}">
                     Administrator login
                 </a>
+
             </div>
 
 
             <!-- HOME LINK -->
             <div class="bb-back-home">
+
                 <a href="{{ url_for('home') }}">
                     ← Back to Home
                 </a>
+
             </div>
 
         </section>
@@ -143,6 +217,6 @@
         </footer>
 
     </main>
-
+<script src="{{ url_for('static', filename='password-toggle.js') }}" defer></script>
 </body>
 </html>

@@ -1,16 +1,22 @@
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>BorrowBuddy | Student Verifications</title>
 
     <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='brand-nav.css') }}">
+    <link rel="stylesheet"
+      href="{{ url_for('static', filename='css/brand-nav.css') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
 
     <style>
         :root {
@@ -26,7 +32,9 @@
             --adm-green: #26734D;
         }
 
-        * { box-sizing: border-box; }
+        * {
+            box-sizing: border-box;
+        }
 
         body {
             margin: 0;
@@ -370,34 +378,170 @@
             font-size: 12px;
         }
 
+        .bb-theme-control {
+            padding: 12px;
+            margin: 15px 0;
+            border-radius: 11px;
+            background: rgba(255,255,255,.10);
+        }
+
+        .bb-theme-control label {
+            display: block;
+            color: #E8C9D0;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            margin-bottom: 8px;
+        }
+
+        .bb-theme-select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid rgba(255,255,255,.25);
+            border-radius: 8px;
+            background: #fff9ea;
+            color: #35232a;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
         @media (max-width: 900px) {
             .admin-sidebar {
                 width: 210px;
                 min-width: 210px;
             }
-            .admin-main { padding: 24px 18px; }
+
+            .admin-main {
+                padding: 24px 18px;
+            }
         }
 
         @media (max-width: 650px) {
-            .admin-shell { display: block; }
+            .admin-shell {
+                display: block;
+            }
+
             .admin-sidebar {
                 width: 100%;
                 min-width: 0;
                 padding: 20px;
             }
-            .admin-nav-label { margin-top: 20px; }
-            .admin-sidebar-bottom { margin-top: 15px; }
-            .admin-main { padding: 22px 14px; }
-            .admin-stat-grid { grid-template-columns: 1fr; }
-            .admin-topbar { align-items: flex-start; flex-direction: column; }
+
+            .admin-nav-label {
+                margin-top: 20px;
+            }
+
+            .admin-sidebar-bottom {
+                margin-top: 15px;
+            }
+
+            .admin-main {
+                padding: 22px 14px;
+            }
+
+            .admin-stat-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .admin-topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
         }
+
+        /* DARK MODE */
+
+        html[data-theme="dark"] {
+            --adm-bg: #15191f;
+            --adm-wine: #e2a9ba;
+            --adm-berry: #d18ba2;
+            --adm-red: #b94d5d;
+            --adm-light: #202630;
+            --adm-paper: #202630;
+            --adm-text: #edf0f4;
+            --adm-muted: #aab3c0;
+            --adm-border: #394352;
+            --adm-green: #78c99b;
+        }
+
+        html[data-theme="dark"] body {
+            background: var(--adm-bg);
+            color: var(--adm-text);
+        }
+
+        html[data-theme="dark"] .admin-stat-card,
+        html[data-theme="dark"] .admin-section-card {
+            background: var(--adm-paper);
+            border-color: var(--adm-border);
+        }
+
+        html[data-theme="dark"] .admin-table th {
+            background: #293340;
+            color: var(--adm-muted);
+        }
+
+        html[data-theme="dark"] .admin-table td {
+            border-bottom-color: var(--adm-border);
+            color: var(--adm-text);
+        }
+
+        html[data-theme="dark"] .admin-pill {
+            background: #49303d;
+            color: #f0bdce;
+        }
+
+        html[data-theme="dark"] .admin-flash {
+            background: #293340;
+            border-color: var(--adm-border);
+            color: var(--adm-text);
+        }
+
+        html[data-theme="dark"] .admin-top-btn {
+            background: var(--adm-paper);
+            border-color: var(--adm-border);
+            color: var(--adm-text);
+        }
+
+        html[data-theme="dark"] .admin-btn-approve {
+            background: #244a37;
+            color: #a8e4bd;
+        }
+
+        html[data-theme="dark"] .admin-btn-reject {
+            background: #542d34;
+            color: #ffb4b4;
+        }
+
+        html[data-theme="dark"] .admin-btn-view {
+            background: #343b49;
+            color: #e2a9ba;
+        }
+
+        html[data-theme="dark"] .admin-empty strong,
+        html[data-theme="dark"] .student-name,
+        html[data-theme="dark"] .admin-section-heading h2,
+        html[data-theme="dark"] .admin-stat-number {
+            color: var(--adm-wine);
+        }
+
     </style>
+
+    <!-- GLOBAL THEME FILES -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='theme.css') }}?v=3">
+
+    <script src="{{ url_for('static', filename='theme.js') }}?v=5" defer></script>
+
 </head>
 
 <body>
+
 <div class="admin-shell">
 
     <aside class="admin-sidebar">
+
         <div class="admin-brand">BorrowBuddy</div>
         <div class="admin-brand-sub">Admin Control Centre</div>
 
@@ -428,10 +572,31 @@
             <span>Rejected Requests</span>
         </a>
 
+        <!-- THEME SELECTOR -->
+        <div class="bb-theme-control">
+
+            <label for="bb-admin-theme">THEME</label>
+
+            <select id="bb-admin-theme"
+                    class="bb-theme-select"
+                    aria-label="Choose website theme">
+
+                <option value="system">System Default</option>
+                <option value="light">Light Mode</option>
+                <option value="dark">Dark Mode</option>
+
+            </select>
+
+        </div>
+
         <div class="admin-sidebar-bottom">
+
             <div class="admin-session">
                 ADMIN SESSION ACTIVE
-                <strong>{{ session.get('admin_name', 'Administrator') }}</strong>
+
+                <strong>
+                    {{ session.get('admin_name', 'Administrator') }}
+                </strong>
             </div>
 
             <a class="admin-nav-link" href="{{ url_for('home') }}">
@@ -443,62 +608,130 @@
                 <span class="admin-nav-icon">⇥</span>
                 <span>Log Out</span>
             </a>
+
         </div>
+
     </aside>
 
     <main class="admin-main">
 
         <header class="admin-topbar">
+
             <div class="admin-welcome">
+
                 <div class="admin-eyebrow">Student Management</div>
+
                 <h1>Verification Centre</h1>
-                <p>Review student applications and manage campus access.</p>
+
+                <p>
+                    Review student applications and manage campus access.
+                </p>
+
             </div>
 
             <div class="admin-top-actions">
-                <a class="admin-top-btn" href="{{ url_for('home') }}">View Website ↗</a>
-                <a class="admin-top-btn" href="{{ url_for('verified_students') }}">Verified Students</a>
+
+                <a class="admin-top-btn" href="{{ url_for('home') }}">
+                    View Website ↗
+                </a>
+
+                <a class="admin-top-btn" href="{{ url_for('verified_students') }}">
+                    Verified Students
+                </a>
+
             </div>
+
         </header>
 
+        <!-- FLASH MESSAGES -->
         {% with messages = get_flashed_messages() %}
+
             {% if messages %}
+
                 {% for message in messages %}
-                    <div class="admin-flash">{{ message }}</div>
+
+                    <div class="admin-flash">
+                        {{ message }}
+                    </div>
+
                 {% endfor %}
+
             {% endif %}
+
         {% endwith %}
 
+
+        <!-- STATISTICS -->
         <section class="admin-stat-grid">
+
             <div class="admin-stat-card">
-                <div class="admin-stat-label">Pending Applications</div>
-                <div class="admin-stat-number">{{ pending_users|length }}</div>
+
+                <div class="admin-stat-label">
+                    Pending Applications
+                </div>
+
+                <div class="admin-stat-number">
+                    {{ pending_users|length }}
+                </div>
+
             </div>
 
             <div class="admin-stat-card">
-                <div class="admin-stat-label">Active Verified Students</div>
-                <div class="admin-stat-number">{{ verified_count }}</div>
+
+                <div class="admin-stat-label">
+                    Active Verified Students
+                </div>
+
+                <div class="admin-stat-number">
+                    {{ verified_count }}
+                </div>
+
             </div>
 
             <div class="admin-stat-card">
-                <div class="admin-stat-label">Rejected Applications</div>
-                <div class="admin-stat-number">{{ rejected_count }}</div>
+
+                <div class="admin-stat-label">
+                    Rejected Applications
+                </div>
+
+                <div class="admin-stat-number">
+                    {{ rejected_count }}
+                </div>
+
             </div>
+
         </section>
 
+
+        <!-- PENDING VERIFICATION REQUESTS -->
         <section class="admin-section-card" id="verification-queue">
+
             <div class="admin-section-heading">
+
                 <div>
+
                     <h2>Pending Verification Requests</h2>
-                    <p>Review the details and uploaded college ID before taking action.</p>
+
+                    <p>
+                        Review the details and uploaded college ID before taking action.
+                    </p>
+
                 </div>
-                <span class="admin-pill">{{ pending_users|length }} Pending</span>
+
+                <span class="admin-pill">
+                    {{ pending_users|length }} Pending
+                </span>
+
             </div>
 
             {% if pending_users %}
+
                 <div class="admin-table-wrap">
+
                     <table class="admin-table">
+
                         <thead>
+
                             <tr>
                                 <th>Student</th>
                                 <th>College</th>
@@ -508,79 +741,146 @@
                                 <th>ID Card</th>
                                 <th>Actions</th>
                             </tr>
+
                         </thead>
 
                         <tbody>
+
                         {% for student in pending_users %}
+
                             <tr>
+
                                 <td>
-                                    <span class="student-name">{{ student.name }}</span>
-                                    <span class="student-sub">{{ student.email }}</span>
+
+                                    <span class="student-name">
+                                        {{ student.name }}
+                                    </span>
+
+                                    <span class="student-sub">
+                                        {{ student.email }}
+                                    </span>
+
                                 </td>
 
-                                <td>{{ student.college_name or '—' }}</td>
+                                <td>
+                                    {{ student.college_name or '—' }}
+                                </td>
 
                                 <td>
+
                                     {{ student.branch }}
-                                    <span class="student-sub">{{ student.year }}</span>
+
+                                    <span class="student-sub">
+                                        {{ student.year }}
+                                    </span>
+
                                 </td>
 
-                                <td>{{ student.roll }}</td>
-                                <td>{{ student.student_id_number or '—' }}</td>
+                                <td>
+                                    {{ student.roll }}
+                                </td>
 
                                 <td>
+                                    {{ student.student_id_number or '—' }}
+                                </td>
+
+                                <td>
+
                                     <a class="admin-action-link"
                                        href="{{ url_for('view_student_id', user_id=student.id) }}"
-                                       target="_blank" rel="noopener">
+                                       target="_blank"
+                                       rel="noopener">
+
                                         View ID ↗
+
                                     </a>
+
                                 </td>
 
                                 <td>
+
                                     <div class="admin-action-group">
+
                                         <form method="POST"
                                               action="{{ url_for('approve_student', user_id=student.id) }}"
                                               onsubmit="return confirm('Approve this student account?');">
-                                            <button class="admin-btn admin-btn-approve" type="submit">
+
+                                            <button class="admin-btn admin-btn-approve"
+                                                    type="submit">
                                                 Approve
                                             </button>
+
                                         </form>
 
                                         <form method="POST"
                                               action="{{ url_for('reject_student', user_id=student.id) }}"
                                               onsubmit="return confirm('Reject this student application?');">
-                                            <button class="admin-btn admin-btn-reject" type="submit">
+
+                                            <button class="admin-btn admin-btn-reject"
+                                                    type="submit">
                                                 Reject
                                             </button>
+
                                         </form>
+
                                     </div>
+
                                 </td>
+
                             </tr>
+
                         {% endfor %}
+
                         </tbody>
+
                     </table>
+
                 </div>
+
             {% else %}
+
                 <div class="admin-empty">
+
                     <strong>All caught up!</strong>
+
                     There are currently no pending student applications.
+
                 </div>
+
             {% endif %}
+
         </section>
 
+
+        <!-- REJECTED APPLICATIONS -->
         <section class="admin-section-card" id="rejected-students">
+
             <div class="admin-section-heading">
+
                 <div>
+
                     <h2>Rejected Applications</h2>
-                    <p>Applications that have been rejected by the administrator.</p>
+
+                    <p>
+                        Applications that have been rejected by the administrator.
+                    </p>
+
                 </div>
-                <span class="admin-pill">{{ rejected_count }} Rejected</span>
+
+                <span class="admin-pill">
+                    {{ rejected_count }} Rejected
+                </span>
+
             </div>
 
             {% if rejected_users %}
+
                 <div class="admin-table-wrap">
+
                     <table class="admin-table">
+
                         <thead>
+
                             <tr>
                                 <th>Student</th>
                                 <th>College</th>
@@ -589,43 +889,84 @@
                                 <th>Student ID</th>
                                 <th>Application</th>
                             </tr>
+
                         </thead>
 
                         <tbody>
+
                         {% for student in rejected_users %}
+
                             <tr>
+
                                 <td>
-                                    <span class="student-name">{{ student.name }}</span>
-                                    <span class="student-sub">{{ student.email }}</span>
+
+                                    <span class="student-name">
+                                        {{ student.name }}
+                                    </span>
+
+                                    <span class="student-sub">
+                                        {{ student.email }}
+                                    </span>
+
                                 </td>
 
-                                <td>{{ student.college_name or '—' }}</td>
+                                <td>
+                                    {{ student.college_name or '—' }}
+                                </td>
 
                                 <td>
+
                                     {{ student.branch }}
-                                    <span class="student-sub">{{ student.year }}</span>
-                                </td>
 
-                                <td>{{ student.roll }}</td>
-                                <td>{{ student.student_id_number or '—' }}</td>
+                                    <span class="student-sub">
+                                        {{ student.year }}
+                                    </span>
+
+                                </td>
 
                                 <td>
-                                    <span class="admin-pill">Rejected</span>
+                                    {{ student.roll }}
                                 </td>
+
+                                <td>
+                                    {{ student.student_id_number or '—' }}
+                                </td>
+
+                                <td>
+
+                                    <span class="admin-pill">
+                                        Rejected
+                                    </span>
+
+                                </td>
+
                             </tr>
+
                         {% endfor %}
+
                         </tbody>
+
                     </table>
+
                 </div>
+
             {% else %}
+
                 <div class="admin-empty">
+
                     <strong>No rejected applications</strong>
+
                     Rejected applications will appear here.
+
                 </div>
+
             {% endif %}
+
         </section>
 
     </main>
+
 </div>
+
 </body>
 </html>

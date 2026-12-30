@@ -372,3 +372,366 @@ html[data-theme="dark"] .bb-theme-select {
         margin: 8px 0;
     }
 }
+
+/* =====================================================
+   BORROWBUDDY — DARK MODE FIX
+   Overrides hard-coded light colours in style.css
+===================================================== */
+
+html[data-theme="dark"],
+html[data-theme="dark"] body {
+    background: #151317 !important;
+    color: #F1E5EB !important;
+}
+
+/* HOMEPAGE HERO */
+html[data-theme="dark"] .hero-redesign {
+    background:
+        radial-gradient(ellipse at 78% 42%, rgba(145, 70, 90, .20), transparent 42%),
+        linear-gradient(115deg, #151317 0%, #211B22 100%) !important;
+    color: #F1E5EB !important;
+}
+
+html[data-theme="dark"] .hero-redesign h1,
+html[data-theme="dark"] .hero-redesign .collage-caption {
+    color: #E2A3B8 !important;
+}
+
+html[data-theme="dark"] .hero-redesign .hero-description,
+html[data-theme="dark"] .hero-redesign .benefit {
+    color: #C9B9C1 !important;
+}
+
+html[data-theme="dark"] .hero-redesign .eyebrow,
+html[data-theme="dark"] .hero-redesign .benefit-icon,
+html[data-theme="dark"] .hero-redesign .search-icon {
+    color: #E2A3B8 !important;
+}
+
+html[data-theme="dark"] .hero-redesign .eyebrow-line,
+html[data-theme="dark"] .hero-redesign .collage-caption > span {
+    background: #C77D98 !important;
+}
+
+html[data-theme="dark"] .hero-redesign .gradient-text {
+    background: linear-gradient(100deg, #E2A3B8, #C77D98, #D6B77C) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    color: transparent !important;
+}
+
+html[data-theme="dark"] .hero-redesign .hero-search {
+    background: #29212A !important;
+    border-color: #51404A !important;
+}
+
+html[data-theme="dark"] .hero-redesign .hero-search input {
+    background: transparent !important;
+    color: #F1E5EB !important;
+}
+
+html[data-theme="dark"] .hero-redesign .hero-search input::placeholder {
+    color: #B7A5AE !important;
+}
+
+html[data-theme="dark"] .hero-redesign .collage-background {
+    background: linear-gradient(145deg, #302630, #211B22) !important;
+    border-color: #51404A !important;
+}
+
+html[data-theme="dark"] .hero-redesign .collage-card {
+    background: #29212A !important;
+    border-color: #51404A !important;
+}
+
+html[data-theme="dark"] .hero-redesign .collage-card > span {
+    background: rgba(33, 27, 34, .95) !important;
+    color: #F1B8CB !important;
+}
+
+/* HOMEPAGE CARDS */
+html[data-theme="dark"] .category-tile,
+html[data-theme="dark"] .item-card,
+html[data-theme="dark"] .quick-stats,
+html[data-theme="dark"] .listing-card,
+html[data-theme="dark"] .featured-card {
+    background: #211B22 !important;
+    color: #F1E5EB !important;
+    border-color: #40313A !important;
+}
+
+html[data-theme="dark"] .category-tile h3,
+html[data-theme="dark"] .item-card h3,
+html[data-theme="dark"] .listing-card h3,
+html[data-theme="dark"] .featured-card h3 {
+    color: #E2A3B8 !important;
+}
+
+/* NAVIGATION */
+html[data-theme="dark"] .nav-dropdown-toggle {
+    color: #F1E5EB !important;
+}
+
+html[data-theme="dark"] .nav-dropdown-toggle:hover,
+html[data-theme="dark"] .nav-dropdown-toggle:focus {
+    color: #E2A3B8 !important;
+}
+
+html[data-theme="dark"] .nav-dropdown-menu a:hover {
+    background: #382832 !important;
+}
+
+/* EXPLORE PAGE */
+html[data-theme="dark"] .explore-page,
+html[data-theme="dark"] .explore-search-section,
+html[data-theme="dark"] .explore-empty-state {
+    background: #211B22 !important;
+    color: #F1E5EB !important;
+    border-color: #40313A !important;
+    box-shadow: none !important;
+}
+
+html[data-theme="dark"] .results-heading h2,
+html[data-theme="dark"] .explore-empty-state h2 {
+    color: #E2A3B8 !important;
+}
+
+html[data-theme="dark"] .explore-empty-state p {
+    color: #B7A5AE !important;
+}
+
+html[data-theme="dark"] .empty-illustration {
+    background: #382832 !important;
+}
+
+/* ADD ITEM AND DASHBOARD */
+html[data-theme="dark"] .add-item-page,
+html[data-theme="dark"] .dashboard-page,
+html[data-theme="dark"] .dashboard-welcome,
+html[data-theme="dark"] .dashboard-profile,
+html[data-theme="dark"] .dashboard-stat-card,
+html[data-theme="dark"] .dashboard-action-card,
+html[data-theme="dark"] .dashboard-category-card,
+html[data-theme="dark"] .dashboard-listing-card,
+html[data-theme="dark"] .dashboard-empty,
+html[data-theme="dark"] .dashboard-bottom-cta {
+    background: #211B22 !important;
+    color: #F1E5EB !important;
+    border-color: #40313A !important;
+}
+
+/* REQUEST PAGES */
+html[data-theme="dark"] .requests-page,
+html[data-theme="dark"] .my-requests-page {
+    background: #151317 !important;
+    color: #F1E5EB !important;
+}
+
+html[data-theme="dark"] .request-card,
+html[data-theme="dark"] .request-item-summary,
+html[data-theme="dark"] .my-request-card,
+html[data-theme="dark"] .requests-empty,
+html[data-theme="dark"] .my-requests-empty,
+html[data-theme="dark"] .requests-alert {
+    background: #211B22 !important;
+    color: #F1E5EB !important;
+    border-color: #40313A !important;
+}
+
+html[data-theme="dark"] .requests-heading h1,
+html[data-theme="dark"] .requests-section-heading h2,
+html[data-theme="dark"] .request-card h3,
+html[data-theme="dark"] .my-requests-heading h1,
+html[data-theme="dark"] .my-requests-title h2,
+html[data-theme="dark"] .my-request-info h3,
+html[data-theme="dark"] .my-requests-empty h3 {
+    color: #E2A3B8 !important;
+}
+
+html[data-theme="dark"] .requests-heading p,
+html[data-theme="dark"] .requests-section-heading p,
+html[data-theme="dark"] .request-details p,
+html[data-theme="dark"] .my-request-info p,
+html[data-theme="dark"] .my-request-status p,
+html[data-theme="dark"] .my-requests-heading > p:last-child,
+html[data-theme="dark"] .my-requests-title span,
+html[data-theme="dark"] .my-requests-empty p {
+    color: #B7A5AE !important;
+}
+
+html[data-theme="dark"] .request-details strong,
+html[data-theme="dark"] .my-request-info strong {
+    color: #F1E5EB !important;
+}
+
+html[data-theme="dark"] .request-details,
+html[data-theme="dark"] .request-purpose {
+    border-color: #40313A !important;
+}
+
+html[data-theme="dark"] .request-item-heading h3 {
+    color: #E2A3B8 !important;
+}
+
+/* REQUEST STATUS BADGES */
+html[data-theme="dark"] .status-pending {
+    background: #493A26 !important;
+    color: #FFE6B0 !important;
+}
+
+html[data-theme="dark"] .status-accepted {
+    background: #244333 !important;
+    color: #A9E0B9 !important;
+}
+
+html[data-theme="dark"] .status-rejected {
+    background: #493038 !important;
+    color: #F1B8C1 !important;
+}
+
+/* GENERAL TEXT AND LINKS */
+html[data-theme="dark"] main,
+html[data-theme="dark"] section,
+html[data-theme="dark"] article {
+    color: #F1E5EB;
+}
+
+html[data-theme="dark"] main p,
+html[data-theme="dark"] section p,
+html[data-theme="dark"] article p {
+    color: #B7A5AE;
+}
+
+/* FOOTER */
+html[data-theme="dark"] .site-footer {
+    background: #151317 !important;
+    color: #B7A5AE !important;
+    border-color: #40313A !important;
+}
+
+/* FORM ELEMENTS */
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+    background-color: #29212A !important;
+    color: #F1E5EB !important;
+    border-color: #51404A !important;
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+    color: #B7A5AE !important;
+}
+
+html[data-theme="dark"] option {
+    background: #29212A !important;
+    color: #F1E5EB !important;
+}
+
+/* Keep the theme selector readable */
+html[data-theme="dark"] .bb-theme-control label {
+    color: #F1E5EB !important;
+}
+
+/* =========================================
+   DARK MODE — CONVERT DARK TEXT TO WHITE
+========================================= */
+
+html[data-theme="dark"] body,
+html[data-theme="dark"] body * {
+    color: #F1E5EB;
+}
+
+/* Headings */
+html[data-theme="dark"] h1,
+html[data-theme="dark"] h2,
+html[data-theme="dark"] h3,
+html[data-theme="dark"] h4,
+html[data-theme="dark"] h5,
+html[data-theme="dark"] h6 {
+    color: #FFFFFF !important;
+}
+
+/* Common dark text */
+html[data-theme="dark"] .brand,
+html[data-theme="dark"] .brand-name,
+html[data-theme="dark"] .main-nav a,
+html[data-theme="dark"] .nav-login,
+html[data-theme="dark"] .nav-dropdown-toggle,
+html[data-theme="dark"] .listing-details h3,
+html[data-theme="dark"] .dashboard-listing-card h3,
+html[data-theme="dark"] .request-details strong,
+html[data-theme="dark"] .my-request-info strong,
+html[data-theme="dark"] label,
+html[data-theme="dark"] strong,
+html[data-theme="dark"] b {
+    color: #FFFFFF !important;
+}
+
+/* Paragraphs and secondary text */
+html[data-theme="dark"] p,
+html[data-theme="dark"] small,
+html[data-theme="dark"] .text-muted,
+html[data-theme="dark"] .section-description {
+    color: #C9BFC5 !important;
+}
+
+/* Keep gradient heading text visible */
+html[data-theme="dark"] .gradient-text {
+    background: linear-gradient(100deg, #FFFFFF, #E2A3B8) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    color: transparent !important;
+}
+
+/* Keep buttons readable */
+html[data-theme="dark"] button,
+html[data-theme="dark"] .button,
+html[data-theme="dark"] .btn {
+    color: #FFFFFF !important;
+}
+
+/* Theme dropdown */
+html[data-theme="dark"] .bb-theme-select {
+    color: #FFFFFF !important;
+}
+/* BORROWBUDDY BRAND NAME — DARK MODE */
+html[data-theme="dark"] .brand,
+html[data-theme="dark"] .brand-name,
+html[data-theme="dark"] .brand a,
+html[data-theme="dark"] .navbar-brand,
+html[data-theme="dark"] .logo-text {
+    color: #FFFFFF !important;
+}
+
+/* BORROWBUDDY BRAND NAME — LIGHT MODE */
+html[data-theme="light"] .brand,
+html[data-theme="light"] .brand-name,
+html[data-theme="light"] .brand a,
+html[data-theme="light"] .navbar-brand,
+html[data-theme="light"] .logo-text {
+    color: #000000 !important;
+}
+.password-input-wrap {
+    position: relative;
+    width: 100%;
+}
+
+.password-input-wrap input {
+    width: 100%;
+    padding-right: 48px !important;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent !important;
+    color: inherit !important;
+    cursor: pointer;
+    padding: 6px;
+    font-size: 17px;
+    z-index: 2;
+}
