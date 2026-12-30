@@ -31,7 +31,7 @@
       <a class="{{ 'active' if page=='activity' else '' }}" href="{{ url_for('admin_portal.activity') }}">Admin activity logs</a>
       <a class="{{ 'active' if page=='settings' else '' }}" href="{{ url_for('admin_portal.settings') }}">Website settings</a>
     </nav>
-    <a class="logout" href="{{ url_for('logout') }}">Log out</a>
+    <a class="logout" href="{{ url_for('admin_logout') }}">Log out</a>
   </aside>
   <main class="main">
     <header class="topbar"><div><span class="eyebrow">BORROWBUDDY CONTROL ROOM</span><h1>{{ {'dashboard':'Dashboard','students':'Student management','listings':'Marketplace listings','requests':'Borrow requests','categories':'Categories','announcements':'Announcements','settings':'Website settings','activity':'Admin activity logs'}[page] }}</h1></div><div class="admin-pill">{{ session.get('admin_name','Administrator') }}</div></header>

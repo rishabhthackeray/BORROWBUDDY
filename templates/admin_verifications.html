@@ -1,71 +1,631 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BorrowBuddy | Admin Control Centre</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/brand-nav.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='admin.css', v='admin-refresh-1') }}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BorrowBuddy | Student Verifications</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='brand-nav.css') }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --adm-bg: #F8EDC8;
+            --adm-wine: #70283D;
+            --adm-berry: #91465A;
+            --adm-red: #D84040;
+            --adm-light: #FFF9EA;
+            --adm-paper: #FFFDF7;
+            --adm-text: #35232A;
+            --adm-muted: #89747A;
+            --adm-border: #EADCCB;
+            --adm-green: #26734D;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: var(--adm-bg);
+            color: var(--adm-text);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .admin-shell {
+            min-height: 100vh;
+            display: flex;
+        }
+
+        .admin-sidebar {
+            width: 255px;
+            min-width: 255px;
+            background: var(--adm-wine);
+            color: white;
+            padding: 30px 19px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .admin-brand {
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            padding: 0 12px;
+            margin-bottom: 5px;
+        }
+
+        .admin-brand-sub {
+            color: #E8C9D0;
+            font-size: 10px;
+            letter-spacing: 2px;
+            padding: 0 13px;
+            text-transform: uppercase;
+        }
+
+        .admin-nav-label {
+            color: #D9B7C0;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.6px;
+            margin: 36px 12px 12px;
+        }
+
+        .admin-nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 13px;
+            margin: 3px 0;
+            border-radius: 11px;
+            color: #F5E8EB;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+        .admin-nav-link:hover,
+        .admin-nav-link.active {
+            background: rgba(255,255,255,.14);
+            color: white;
+        }
+
+        .admin-nav-icon {
+            width: 19px;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        .admin-nav-count {
+            margin-left: auto;
+            min-width: 23px;
+            height: 23px;
+            padding: 0 7px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 20px;
+            background: var(--adm-red);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .admin-sidebar-bottom {
+            margin-top: auto;
+            padding-top: 25px;
+        }
+
+        .admin-session {
+            border-top: 1px solid rgba(255,255,255,.17);
+            padding: 18px 10px;
+            color: #E8C9D0;
+            font-size: 11px;
+        }
+
+        .admin-session strong {
+            display: block;
+            color: white;
+            margin-top: 5px;
+            font-size: 12px;
+        }
+
+        .admin-main {
+            flex: 1;
+            min-width: 0;
+            padding: 35px;
+        }
+
+        .admin-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 28px;
+        }
+
+        .admin-eyebrow {
+            color: var(--adm-berry);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .admin-welcome h1 {
+            font-size: clamp(23px, 3vw, 31px);
+            margin: 0;
+            letter-spacing: -1px;
+        }
+
+        .admin-welcome p {
+            color: var(--adm-muted);
+            font-size: 12px;
+            margin: 8px 0 0;
+        }
+
+        .admin-top-actions {
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap;
+        }
+
+        .admin-top-btn {
+            text-decoration: none;
+            padding: 10px 14px;
+            border: 1px solid var(--adm-border);
+            border-radius: 10px;
+            color: var(--adm-wine);
+            background: var(--adm-paper);
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .admin-stat-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 25px;
+        }
+
+        .admin-stat-card {
+            background: var(--adm-paper);
+            border: 1px solid var(--adm-border);
+            border-radius: 16px;
+            padding: 20px;
+        }
+
+        .admin-stat-label {
+            color: var(--adm-muted);
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .admin-stat-number {
+            font-size: 29px;
+            font-weight: 800;
+            color: var(--adm-wine);
+            margin-top: 9px;
+        }
+
+        .admin-section-card {
+            background: var(--adm-paper);
+            border: 1px solid var(--adm-border);
+            border-radius: 17px;
+            padding: 22px;
+            margin-bottom: 22px;
+            scroll-margin-top: 20px;
+        }
+
+        .admin-section-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .admin-section-heading h2 {
+            margin: 0;
+            font-size: 17px;
+            color: var(--adm-wine);
+        }
+
+        .admin-section-heading p {
+            color: var(--adm-muted);
+            font-size: 11px;
+            margin: 6px 0 0;
+        }
+
+        .admin-pill {
+            border-radius: 30px;
+            padding: 7px 11px;
+            background: #F6E3E4;
+            color: var(--adm-wine);
+            font-size: 10px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .admin-table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        .admin-table th {
+            background: #F8F0E4;
+            color: var(--adm-muted);
+            text-align: left;
+            font-size: 9px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding: 13px 12px;
+            white-space: nowrap;
+        }
+
+        .admin-table td {
+            border-bottom: 1px solid #F0E7DC;
+            padding: 15px 12px;
+            font-size: 11px;
+            vertical-align: middle;
+        }
+
+        .admin-table tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .student-name {
+            color: var(--adm-wine);
+            font-weight: 800;
+            font-size: 12px;
+        }
+
+        .student-sub {
+            display: block;
+            color: var(--adm-muted);
+            font-size: 10px;
+            margin-top: 4px;
+        }
+
+        .admin-action-link {
+            color: var(--adm-berry);
+            font-weight: 800;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .admin-action-link:hover {
+            text-decoration: underline;
+        }
+
+        .admin-action-group {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .admin-btn {
+            border: 0;
+            border-radius: 8px;
+            padding: 9px 11px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 10px;
+            font-weight: 800;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+        }
+
+        .admin-btn-approve {
+            background: #E1F1E6;
+            color: #236B43;
+        }
+
+        .admin-btn-reject {
+            background: #F9E2E1;
+            color: #A72E36;
+        }
+
+        .admin-btn-view {
+            background: #F2E8D7;
+            color: var(--adm-wine);
+        }
+
+        .admin-empty {
+            text-align: center;
+            padding: 35px 15px;
+            color: var(--adm-muted);
+            font-size: 12px;
+        }
+
+        .admin-empty strong {
+            display: block;
+            color: var(--adm-wine);
+            font-size: 14px;
+            margin-bottom: 7px;
+        }
+
+        .admin-flash {
+            background: #FFF9EA;
+            border: 1px solid var(--adm-border);
+            border-radius: 10px;
+            padding: 12px 15px;
+            margin-bottom: 18px;
+            color: var(--adm-wine);
+            font-size: 12px;
+        }
+
+        @media (max-width: 900px) {
+            .admin-sidebar {
+                width: 210px;
+                min-width: 210px;
+            }
+            .admin-main { padding: 24px 18px; }
+        }
+
+        @media (max-width: 650px) {
+            .admin-shell { display: block; }
+            .admin-sidebar {
+                width: 100%;
+                min-width: 0;
+                padding: 20px;
+            }
+            .admin-nav-label { margin-top: 20px; }
+            .admin-sidebar-bottom { margin-top: 15px; }
+            .admin-main { padding: 22px 14px; }
+            .admin-stat-grid { grid-template-columns: 1fr; }
+            .admin-topbar { align-items: flex-start; flex-direction: column; }
+        }
+    </style>
 </head>
-<body class="bb-admin-page">
-  <div class="admin-shell">
+
+<body>
+<div class="admin-shell">
+
     <aside class="admin-sidebar">
-      <a class="admin-brand" href="{{ url_for('admin_verifications') }}"><span>borrow</span><b>buddy</b><small>ADMIN CONSOLE</small></a>
-      <div class="admin-nav-label">WORKSPACE</div>
-      <a class="admin-nav-link active" href="{{ url_for('admin_verifications') }}"><span class="admin-nav-icon">▦</span> Overview & verification</a>
-      <div class="admin-sidebar-note"><span class="admin-live-dot"></span> Admin session active</div>
-      <div class="admin-sidebar-bottom">
-        <a class="admin-nav-link" href="{{ url_for('home') }}"><span class="admin-nav-icon">↗</span> View website</a>
-        <a class="admin-nav-link admin-logout" href="{{ url_for('logout') }}"><span class="admin-nav-icon">⇥</span> Log out</a>
-      </div>
+        <div class="admin-brand">BorrowBuddy</div>
+        <div class="admin-brand-sub">Admin Control Centre</div>
+
+        <div class="admin-nav-label">WORKSPACE</div>
+
+        <a class="admin-nav-link" href="{{ url_for('admin_verifications') }}">
+            <span class="admin-nav-icon">⌂</span>
+            <span>Overview</span>
+        </a>
+
+        <div class="admin-nav-label">STUDENT MANAGEMENT</div>
+
+        <a class="admin-nav-link active"
+           href="{{ url_for('admin_verifications') }}#verification-queue">
+            <span class="admin-nav-icon">◷</span>
+            <span>Pending Requests</span>
+            <span class="admin-nav-count">{{ admin_pending_count }}</span>
+        </a>
+
+        <a class="admin-nav-link" href="{{ url_for('verified_students') }}">
+            <span class="admin-nav-icon">✓</span>
+            <span>Verified Students</span>
+        </a>
+
+        <a class="admin-nav-link"
+           href="{{ url_for('admin_verifications') }}#rejected-students">
+            <span class="admin-nav-icon">×</span>
+            <span>Rejected Requests</span>
+        </a>
+
+        <div class="admin-sidebar-bottom">
+            <div class="admin-session">
+                ADMIN SESSION ACTIVE
+                <strong>{{ session.get('admin_name', 'Administrator') }}</strong>
+            </div>
+
+            <a class="admin-nav-link" href="{{ url_for('home') }}">
+                <span class="admin-nav-icon">↗</span>
+                <span>View Website</span>
+            </a>
+
+            <a class="admin-nav-link" href="{{ url_for('logout') }}">
+                <span class="admin-nav-icon">⇥</span>
+                <span>Log Out</span>
+            </a>
+        </div>
     </aside>
 
     <main class="admin-main">
-      <header class="admin-topbar">
-        <div><p class="admin-kicker">BORROWBUDDY / ADMINISTRATION</p><h1>Control centre</h1></div>
-        <div class="admin-topbar-right"><span class="admin-secure-pill"><span></span> Secure admin area</span><span class="admin-avatar">A</span></div>
-      </header>
 
-      <section class="admin-welcome">
-        <div><p class="admin-kicker">STUDENT TRUST & SAFETY</p><h2>Verification overview</h2><p>Review student credentials before they become part of the BorrowBuddy community.</p></div>
-        <div class="admin-welcome-mark" aria-hidden="true">BB</div>
-      </section>
+        <header class="admin-topbar">
+            <div class="admin-welcome">
+                <div class="admin-eyebrow">Student Management</div>
+                <h1>Verification Centre</h1>
+                <p>Review student applications and manage campus access.</p>
+            </div>
 
-      {% with messages = get_flashed_messages() %}
-        {% if messages %}<div class="admin-flashes">{% for message in messages %}<div class="admin-flash">{{ message }}</div>{% endfor %}</div>{% endif %}
-      {% endwith %}
+            <div class="admin-top-actions">
+                <a class="admin-top-btn" href="{{ url_for('home') }}">View Website ↗</a>
+                <a class="admin-top-btn" href="{{ url_for('verified_students') }}">Verified Students</a>
+            </div>
+        </header>
 
-      <section class="admin-stat-grid" aria-label="Verification statistics">
-        <article class="admin-stat-card stat-pending"><div class="admin-stat-top"><span>Pending review</span><span class="admin-stat-icon">◷</span></div><strong>{{ pending_users|length }}</strong><small>Awaiting admin decision</small></article>
-        <article class="admin-stat-card stat-verified"><div class="admin-stat-top"><span>Verified students</span><span class="admin-stat-icon">✓</span></div><strong>{{ verified_count }}</strong><small>Approved accounts</small></article>
-        <article class="admin-stat-card stat-rejected"><div class="admin-stat-top"><span>Rejected</span><span class="admin-stat-icon">×</span></div><strong>{{ rejected_count }}</strong><small>Not approved</small></article>
-      </section>
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="admin-flash">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
 
-      <section class="admin-section-card">
-        <div class="admin-section-heading"><div><p class="admin-kicker">ACTION REQUIRED</p><h2>Student verification queue</h2><p>Check the submitted details and ID card before taking action.</p></div><span class="admin-queue-count">{{ pending_users|length }} waiting</span></div>
-        {% if pending_users %}
-          <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>STUDENT</th><th>COLLEGE & BRANCH</th><th>ACADEMIC YEAR</th><th>STUDENT ID</th><th>EMAIL</th><th class="admin-action-heading">ACTIONS</th></tr></thead><tbody>
-          {% for student in pending_users %}
-            <tr>
-              <td><div class="admin-student-cell"><span class="admin-student-avatar">{{ (student.name or 'S')[:1]|upper }}</span><span><strong>{{ student.name }}</strong><small>Student account</small></span></div></td>
-              <td><strong>{{ student.college_name or '—' }}</strong><small class="admin-cell-sub">{{ student.branch or 'Branch not provided' }}</small></td>
-              <td>{{ student.year or '—' }}</td>
-              <td><strong>{{ student.student_id_number or student.roll or '—' }}</strong>{% if student.roll and student.student_id_number %}<small class="admin-cell-sub">Roll: {{ student.roll }}</small>{% endif %}</td>
-              <td class="admin-email-cell">{{ student.email }}</td>
-              <td><div class="admin-actions"><a class="admin-view-btn" href="{{ url_for('view_student_id', user_id=student.id) }}" target="_blank" rel="noopener">View ID ↗</a><form method="POST" action="{{ url_for('approve_student', user_id=student.id) }}" onsubmit="return confirm('Approve this student account?');"><button class="admin-approve-btn" type="submit">Approve</button></form><form method="POST" action="{{ url_for('reject_student', user_id=student.id) }}" onsubmit="return confirm('Reject this student verification?');"><button class="admin-reject-btn" type="submit">Reject</button></form></div></td>
-            </tr>
-          {% endfor %}
-          </tbody></table></div>
-        {% else %}
-          <div class="admin-empty-state"><span class="admin-empty-icon">✓</span><h3>You're all caught up</h3><p>There are no student ID submissions waiting for review.</p></div>
-        {% endif %}
-      </section>
-      <footer class="admin-footer"><span>BorrowBuddy Admin Console</span><span>Review responsibly · Protect student data</span></footer>
+        <section class="admin-stat-grid">
+            <div class="admin-stat-card">
+                <div class="admin-stat-label">Pending Applications</div>
+                <div class="admin-stat-number">{{ pending_users|length }}</div>
+            </div>
+
+            <div class="admin-stat-card">
+                <div class="admin-stat-label">Active Verified Students</div>
+                <div class="admin-stat-number">{{ verified_count }}</div>
+            </div>
+
+            <div class="admin-stat-card">
+                <div class="admin-stat-label">Rejected Applications</div>
+                <div class="admin-stat-number">{{ rejected_count }}</div>
+            </div>
+        </section>
+
+        <section class="admin-section-card" id="verification-queue">
+            <div class="admin-section-heading">
+                <div>
+                    <h2>Pending Verification Requests</h2>
+                    <p>Review the details and uploaded college ID before taking action.</p>
+                </div>
+                <span class="admin-pill">{{ pending_users|length }} Pending</span>
+            </div>
+
+            {% if pending_users %}
+                <div class="admin-table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>College</th>
+                                <th>Branch / Year</th>
+                                <th>Roll No.</th>
+                                <th>Student ID</th>
+                                <th>ID Card</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                        {% for student in pending_users %}
+                            <tr>
+                                <td>
+                                    <span class="student-name">{{ student.name }}</span>
+                                    <span class="student-sub">{{ student.email }}</span>
+                                </td>
+
+                                <td>{{ student.college_name or '—' }}</td>
+
+                                <td>
+                                    {{ student.branch }}
+                                    <span class="student-sub">{{ student.year }}</span>
+                                </td>
+
+                                <td>{{ student.roll }}</td>
+                                <td>{{ student.student_id_number or '—' }}</td>
+
+                                <td>
+                                    <a class="admin-action-link"
+                                       href="{{ url_for('view_student_id', user_id=student.id) }}"
+                                       target="_blank" rel="noopener">
+                                        View ID ↗
+                                    </a>
+                                </td>
+
+                                <td>
+                                    <div class="admin-action-group">
+                                        <form method="POST"
+                                              action="{{ url_for('approve_student', user_id=student.id) }}"
+                                              onsubmit="return confirm('Approve this student account?');">
+                                            <button class="admin-btn admin-btn-approve" type="submit">
+                                                Approve
+                                            </button>
+                                        </form>
+
+                                        <form method="POST"
+                                              action="{{ url_for('reject_student', user_id=student.id) }}"
+                                              onsubmit="return confirm('Reject this student application?');">
+                                            <button class="admin-btn admin-btn-reject" type="submit">
+                                                Reject
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="admin-empty">
+                    <strong>All caught up!</strong>
+                    There are currently no pending student applications.
+                </div>
+            {% endif %}
+        </section>
+
+        <section class="admin-section-card" id="rejected-students">
+            <div class="admin-section-heading">
+                <div>
+                    <h2>Rejected Applications</h2>
+                    <p>Applications that have been rejected by the administrator.</p>
+                </div>
+                <span class="admin-pill">{{ rejected_count }} Rejected</span>
+            </div>
+
+            {% if rejected_users %}
+                <div class="admin-table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>College</th>
+                                <th>Branch / Year</th>
+                                <th>Roll No.</th>
+                                <th>Student ID</th>
+                                <th>Application</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                        {% for student in rejected_users %}
+                            <tr>
+                                <td>
+                                    <span class="student-name">{{ student.name }}</span>
+                                    <span class="student-sub">{{ student.email }}</span>
+                                </td>
+
+                                <td>{{ student.college_name or '—' }}</td>
+
+                                <td>
+                                    {{ student.branch }}
+                                    <span class="student-sub">{{ student.year }}</span>
+                                </td>
+
+                                <td>{{ student.roll }}</td>
+                                <td>{{ student.student_id_number or '—' }}</td>
+
+                                <td>
+                                    <span class="admin-pill">Rejected</span>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="admin-empty">
+                    <strong>No rejected applications</strong>
+                    Rejected applications will appear here.
+                </div>
+            {% endif %}
+        </section>
+
     </main>
-  </div>
+</div>
 </body>
 </html>

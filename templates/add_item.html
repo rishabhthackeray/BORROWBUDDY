@@ -17,11 +17,8 @@
 
 <body class="add-item-page">
 
-    <!-- NAVBAR -->
     {% include 'partials/navbar.html' %}
 
-
-    <!-- MAIN CONTENT -->
     <main class="add-item-container">
 
         <section class="add-item-intro">
@@ -38,10 +35,8 @@
 
         </section>
 
-
         <div class="add-item-layout">
 
-            <!-- ITEM FORM -->
             <section class="add-item-form-card">
 
                 <div class="add-item-card-heading">
@@ -58,8 +53,6 @@
 
                 </div>
 
-
-                <!-- FLASH MESSAGES -->
                 {% with messages = get_flashed_messages() %}
                     {% if messages %}
                         {% for message in messages %}
@@ -70,11 +63,10 @@
                     {% endif %}
                 {% endwith %}
 
-
                 <form action="{{ url_for('add_item') }}"
-                    method="POST"
-                    enctype="multipart/form-data"
-                    class="add-item-form">
+                      method="POST"
+                      enctype="multipart/form-data"
+                      class="add-item-form">
 
                     <label for="title">Item Name</label>
 
@@ -87,7 +79,6 @@
                         required
                     >
 
-
                     <label for="category">Category</label>
 
                     <select id="category" name="category" required>
@@ -96,14 +87,11 @@
                             Select a category
                         </option>
 
-                        <option value="Books">Books</option>
-                        <option value="Electronics">Electronics</option>
-                        <option value="Stationery">Stationery</option>
-                        <option value="Sports">Sports</option>
-                        <option value="Other">Other</option>
+                        {% for cat in categories %}
+                            <option value="{{ cat }}">{{ cat }}</option>
+                        {% endfor %}
 
                     </select>
-
 
                     <label for="description">Description</label>
 
@@ -115,7 +103,6 @@
                         placeholder="Add useful details about your item..."
                         required
                     ></textarea>
-
 
                     <label for="item_condition">Item Condition</label>
 
@@ -136,18 +123,22 @@
 
                     <label for="item_image">Item Photo</label>
 
-                        <input
-                            type="file"
-                            id="item_image"
-                            name="item_image"
-                            accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-                            required
-                        >
-                        <img id="item-image-preview" class="item-image-preview"
-                             alt="Selected item photo preview" hidden>
+                    <input
+                        type="file"
+                        id="item_image"
+                        name="item_image"
+                        accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                        required
+                    >
 
-                        <small>Upload a clear photo of your item. JPG, PNG or WEBP.</small>
+                    <img id="item-image-preview"
+                         class="item-image-preview"
+                         alt="Selected item photo preview"
+                         hidden>
 
+                    <small>
+                        Upload a clear photo of your item. JPG, PNG or WEBP.
+                    </small>
 
                     <button type="submit" class="add-item-submit">
                         Publish Item <span>→</span>
@@ -161,8 +152,6 @@
 
             </section>
 
-
-            <!-- RIGHT SIDE GRAPHICS -->
             <aside class="add-item-side">
 
                 <div class="add-item-preview">
@@ -185,7 +174,6 @@
                     </p>
 
                 </div>
-
 
                 <div class="add-item-tips">
 
@@ -211,23 +199,25 @@
 
         photoInput.addEventListener("change", function () {
             const file = this.files && this.files[0];
+
             if (!file) {
                 photoPreview.removeAttribute("src");
                 photoPreview.hidden = true;
                 return;
             }
+
             if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
                 alert("Choose a JPG, PNG or WEBP image.");
                 this.value = "";
                 photoPreview.hidden = true;
                 return;
             }
+
             photoPreview.src = URL.createObjectURL(file);
             photoPreview.hidden = false;
         });
     </script>
 
-    <!-- FOOTER -->
     <footer class="site-footer add-item-footer">
 
         <span>© BorrowBuddy 2026</span>

@@ -1,0 +1,374 @@
+
+/* =====================================================
+   BORROWBUDDY - GLOBAL THEME SYSTEM
+   Light mode is the existing design.
+   Dark mode overrides the existing design.
+===================================================== */
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --onyx: #151317;
+    --slate: #B77A91;
+    --alabaster: #F6EAF0;
+    --muted: #B7A5AE;
+    --line: #40313A;
+    --panel: #211B22;
+    --panel-light: #2A222B;
+    --input: #211B22;
+    --bb-black: #F6EAF0;
+
+    --adm-bg: #151317;
+    --adm-wine: #E2A3B8;
+    --adm-berry: #C77D98;
+    --adm-red: #E4777C;
+    --adm-light: #211B22;
+    --adm-paper: #29212A;
+    --adm-text: #F1E5EB;
+    --adm-muted: #B7A5AE;
+    --adm-border: #40313A;
+    --adm-soft: #302630;
+    --adm-yellow: #8C7142;
+
+    --bg: #151317;
+    --wine: #E2A3B8;
+    --berry: #C77D98;
+    --cream: #211B22;
+    --paper: #29212A;
+    --ink: #F1E5EB;
+    --gold: #8C7142;
+}
+
+/* GENERAL WEBSITE */
+
+html[data-theme="dark"] body {
+    background: #151317 !important;
+    color: #F1E5EB !important;
+}
+
+html[data-theme="dark"] main,
+html[data-theme="dark"] section,
+html[data-theme="dark"] article {
+    color: #F1E5EB;
+}
+
+html[data-theme="dark"] h1,
+html[data-theme="dark"] h2,
+html[data-theme="dark"] h3,
+html[data-theme="dark"] h4 {
+    color: #F1E5EB;
+}
+
+html[data-theme="dark"] p,
+html[data-theme="dark"] small,
+html[data-theme="dark"] label,
+html[data-theme="dark"] span {
+    color: inherit;
+}
+
+html[data-theme="dark"] a {
+    color: #E2A3B8;
+}
+
+/* NAVBAR */
+
+html[data-theme="dark"] .site-header,
+html[data-theme="dark"] .bb-site-header {
+    background: #211B22 !important;
+    border-color: #40313A !important;
+}
+
+html[data-theme="dark"] .main-nav a,
+html[data-theme="dark"] .nav-login {
+    color: #F1E5EB !important;
+}
+
+html[data-theme="dark"] .nav-dropdown-menu {
+    background: #29212A !important;
+    border-color: #40313A !important;
+}
+
+html[data-theme="dark"] .nav-dropdown-menu a {
+    color: #F1E5EB !important;
+}
+
+/* WEBSITE CARDS AND PANELS */
+
+html[data-theme="dark"] .hero,
+html[data-theme="dark"] .hero-search,
+html[data-theme="dark"] .category-tile,
+html[data-theme="dark"] .item-card,
+html[data-theme="dark"] .quick-stats,
+html[data-theme="dark"] .auth-card,
+html[data-theme="dark"] .auth-container,
+html[data-theme="dark"] .explore-page,
+html[data-theme="dark"] .add-item-page,
+html[data-theme="dark"] .dashboard-page,
+html[data-theme="dark"] .dashboard-welcome,
+html[data-theme="dark"] .dashboard-profile,
+html[data-theme="dark"] .dashboard-stat-card,
+html[data-theme="dark"] .dashboard-action-card,
+html[data-theme="dark"] .dashboard-category-card,
+html[data-theme="dark"] .dashboard-listing-card,
+html[data-theme="dark"] .dashboard-empty,
+html[data-theme="dark"] .dashboard-bottom-cta {
+    background-color: #211B22 !important;
+    color: #F1E5EB !important;
+    border-color: #40313A !important;
+}
+
+/* FORM ELEMENTS */
+
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+    background: #29212A !important;
+    color: #F1E5EB !important;
+    border-color: #51404A !important;
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+    color: #B7A5AE !important;
+}
+
+html[data-theme="dark"] option {
+    background: #29212A;
+    color: #F1E5EB;
+}
+
+/* BUTTONS */
+
+html[data-theme="dark"] button,
+html[data-theme="dark"] .button,
+html[data-theme="dark"] .bb-login-button {
+    border-color: #C77D98;
+}
+
+html[data-theme="dark"] .button,
+html[data-theme="dark"] .bb-login-button {
+    background: #91465A !important;
+    color: #FFFFFF !important;
+}
+
+/* LOGIN PAGE */
+
+html[data-theme="dark"] .bb-login-page,
+html[data-theme="dark"] .bb-login-wrapper,
+html[data-theme="dark"] .bb-login-card,
+html[data-theme="dark"] .bb-login-brand {
+    background: #151317 !important;
+    color: #F1E5EB !important;
+}
+
+html[data-theme="dark"] .bb-login-card {
+    border-color: #40313A !important;
+}
+
+html[data-theme="dark"] .bb-login-form label {
+    color: #F1E5EB !important;
+}
+
+/* FOOTER */
+
+html[data-theme="dark"] .site-footer,
+html[data-theme="dark"] .dashboard-footer {
+    background: #151317 !important;
+    color: #B7A5AE !important;
+    border-color: #40313A !important;
+}
+
+/* =====================================================
+   ADMIN PORTAL - admin-portal.css
+===================================================== */
+
+html[data-theme="dark"] .admin-shell {
+    background: #151317 !important;
+}
+
+html[data-theme="dark"] .sidebar,
+html[data-theme="dark"] .admin-sidebar {
+    background: #211B22 !important;
+    border-color: #40313A !important;
+}
+
+html[data-theme="dark"] .main,
+html[data-theme="dark"] .admin-main {
+    background: #151317 !important;
+    color: #F1E5EB !important;
+}
+
+html[data-theme="dark"] .sidebar nav a,
+html[data-theme="dark"] .logout {
+    color: #F1E5EB !important;
+}
+
+html[data-theme="dark"] .sidebar nav a:hover,
+html[data-theme="dark"] .sidebar nav a.active {
+    background: #382832 !important;
+    color: #F1B8CB !important;
+}
+
+html[data-theme="dark"] .brand,
+html[data-theme="dark"] .admin-brand {
+    color: #E2A3B8 !important;
+}
+
+html[data-theme="dark"] .stat,
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] .admin-pill {
+    background: #211B22 !important;
+    color: #F1E5EB !important;
+    border-color: #40313A !important;
+}
+
+html[data-theme="dark"] .stat strong,
+html[data-theme="dark"] .panel h2,
+html[data-theme="dark"] .topbar h1 {
+    color: #E2A3B8 !important;
+}
+
+html[data-theme="dark"] .stat span,
+html[data-theme="dark"] .muted,
+html[data-theme="dark"] .eyebrow {
+    color: #B7A5AE !important;
+}
+
+/* ADMIN TABLES */
+
+html[data-theme="dark"] table {
+    color: #F1E5EB !important;
+}
+
+html[data-theme="dark"] th {
+    background: #302630 !important;
+    color: #E2A3B8 !important;
+    border-color: #40313A !important;
+}
+
+html[data-theme="dark"] td {
+    color: #F1E5EB !important;
+    border-color: #40313A !important;
+}
+
+html[data-theme="dark"] tr:hover {
+    background: #302630 !important;
+}
+
+/* ADMIN FORMS */
+
+html[data-theme="dark"] .toolbar input,
+html[data-theme="dark"] .toolbar select,
+html[data-theme="dark"] .stack-form input,
+html[data-theme="dark"] .stack-form select,
+html[data-theme="dark"] .stack-form textarea {
+    background: #29212A !important;
+    color: #F1E5EB !important;
+    border-color: #51404A !important;
+}
+
+html[data-theme="dark"] button.secondary {
+    background: #49313E !important;
+    color: #F1E5EB !important;
+}
+
+html[data-theme="dark"] .status {
+    background: #49313E !important;
+    color: #F1B8CB !important;
+}
+
+html[data-theme="dark"] .flash {
+    background: #493A26 !important;
+    color: #FFE6B0 !important;
+    border-color: #80643C !important;
+}
+
+/* ADMIN VERIFICATION PAGES */
+
+html[data-theme="dark"] .bb-admin-page,
+html[data-theme="dark"] .bb-admin-login-page {
+    background: #151317 !important;
+    color: #F1E5EB !important;
+}
+
+html[data-theme="dark"] .admin-welcome,
+html[data-theme="dark"] .admin-section-card,
+html[data-theme="dark"] .admin-stat-card,
+html[data-theme="dark"] .admin-login-card,
+html[data-theme="dark"] .admin-login-panel {
+    background: #211B22 !important;
+    color: #F1E5EB !important;
+    border-color: #40313A !important;
+}
+
+html[data-theme="dark"] .admin-topbar h1,
+html[data-theme="dark"] .admin-welcome h2,
+html[data-theme="dark"] .admin-section-heading h2,
+html[data-theme="dark"] .admin-stat-card strong {
+    color: #E2A3B8 !important;
+}
+
+html[data-theme="dark"] .admin-table th {
+    background: #302630 !important;
+    color: #E2A3B8 !important;
+}
+
+html[data-theme="dark"] .admin-table td {
+    color: #F1E5EB !important;
+    border-color: #40313A !important;
+}
+
+html[data-theme="dark"] .admin-table tbody tr:hover {
+    background: #302630 !important;
+}
+
+html[data-theme="dark"] .admin-view-btn,
+html[data-theme="dark"] .admin-reject-btn {
+    background: #382832 !important;
+    color: #F1E5EB !important;
+    border-color: #604454 !important;
+}
+
+html[data-theme="dark"] .admin-sidebar-note,
+html[data-theme="dark"] .admin-secure-pill {
+    background: #29212A !important;
+    color: #B7A5AE !important;
+    border-color: #40313A !important;
+}
+
+/* THEME SELECTOR */
+
+.bb-theme-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.bb-theme-control label {
+    color: inherit;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.bb-theme-select {
+    min-width: 125px;
+    padding: 9px 11px;
+    border: 1px solid #E8D9AF;
+    border-radius: 9px;
+    background: #FFFDF7;
+    color: #39232B;
+    font: 600 11px 'Plus Jakarta Sans', sans-serif;
+    cursor: pointer;
+}
+
+html[data-theme="dark"] .bb-theme-select {
+    background: #29212A !important;
+    color: #F1E5EB !important;
+    border-color: #51404A !important;
+}
+
+@media(max-width: 680px) {
+    .bb-theme-control {
+        margin: 8px 0;
+    }
+}
