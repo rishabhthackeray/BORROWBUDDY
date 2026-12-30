@@ -10,8 +10,8 @@
 
 import os
 import re
-import psycopg
-from psycopg.rows import dict_row
+import pg8000.dbapi as pg8000_dbapi
+from urllib.parse import urlparse, unquote
 import smtplib
 import secrets
 import click
@@ -61,9 +61,11 @@ load_dotenv(BASE_DIR / ".env")
 
 app = Flask(__name__)
 
-app.secret_key = os.environ.get(
-    "SECRET_KEY",
-    "borrowbuddy-development-key-change-before-deployment"
+app.config.update(
+    SECRET_KEY=os.environ.get("SECRET_KEY", "borrowbuddy-local-dev-key"),
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=False
 )
 
 app.config["MAX_CONTENT_LENGTH"] = 3 * 1024 * 1024
@@ -72,14 +74,13 @@ load_dotenv(override=True)
 
 DATABASE_URL = os.environ.get("DATABASE_URL")
 
-from urllib.parse import urlparse
+parsed = urlparse(DATABASE_URL) if DATABASE_URL else None
 
-parsed = urlparse(DATABASE_URL)
-
-print("DATABASE PROTOCOL:", parsed.scheme)
-print("DATABASE USER:", parsed.username)
-print("DATABASE HOST:", parsed.hostname)
-print("DATABASE NAME:", parsed.path)
+if parsed:
+    print("DATABASE PROTOCOL:", parsed.scheme)
+    print("DATABASE USER:", parsed.username)
+    print("DATABASE HOST:", parsed.hostname)
+    print("DATABASE NAME:", parsed.path)
 
 ALLOWED_EXTENSIONS = {
     "jpg", "jpeg", "png", "webp"
@@ -199,11 +200,90 @@ ADMIN_EMAILS = {
 # 4. DATABASE CONNECTION
 # ============================================================
 
+
+# pg8000 compatibility layer: keeps the existing conn.execute(...),
+# dict-style rows, and psycopg-like exception handling used below.
+class DatabaseError(Exception):
+    pass
+
+
+class DatabaseIntegrityError(DatabaseError):
+    pass
+
+
+class DatabaseUniqueViolation(DatabaseIntegrityError):
+    pass
+
+
+class DictCursor:
+    def __init__(self, cursor):
+        self._cursor = cursor
+
+    @property
+    def rowcount(self):
+        return self._cursor.rowcount
+
+    def _as_dict(self, row):
+        if row is None:
+            return None
+        columns = [column[0] for column in (self._cursor.description or [])]
+        return dict(zip(columns, row))
+
+    def fetchone(self):
+        return self._as_dict(self._cursor.fetchone())
+
+    def fetchall(self):
+        return [self._as_dict(row) for row in self._cursor.fetchall()]
+
+
+class DatabaseConnection:
+    def __init__(self, connection):
+        self._connection = connection
+
+    def execute(self, query, params=None):
+        cursor = self._connection.cursor()
+        try:
+            cursor.execute(query, params or ())
+        except pg8000_dbapi.IntegrityError as exc:
+            cursor.close()
+            # PostgreSQL SQLSTATE 23505 means unique_violation.
+            details = exc.args[0] if exc.args else {}
+            sqlstate = details.get("C") if isinstance(details, dict) else None
+            if sqlstate == "23505":
+                raise DatabaseUniqueViolation(str(exc)) from exc
+            raise DatabaseIntegrityError(str(exc)) from exc
+        except pg8000_dbapi.DatabaseError as exc:
+            cursor.close()
+            raise DatabaseError(str(exc)) from exc
+        return DictCursor(cursor)
+
+    def commit(self):
+        return self._connection.commit()
+
+    def rollback(self):
+        return self._connection.rollback()
+
+    def close(self):
+        return self._connection.close()
+
+
 def get_db():
     """Open a PostgreSQL connection to Neon."""
     if not DATABASE_URL:
         raise RuntimeError("DATABASE_URL is not configured.")
-    return psycopg.connect(DATABASE_URL, row_factory=dict_row)
+    parsed_url = urlparse(DATABASE_URL)
+    if parsed_url.scheme not in ("postgres", "postgresql"):
+        raise RuntimeError("DATABASE_URL must be a PostgreSQL connection URL.")
+    connection = pg8000_dbapi.connect(
+        user=unquote(parsed_url.username or ""),
+        password=unquote(parsed_url.password or ""),
+        host=parsed_url.hostname,
+        port=parsed_url.port or 5432,
+        database=(parsed_url.path or "/").lstrip("/"),
+        ssl_context=True,
+        timeout=20,
+    )
+    return DatabaseConnection(connection)
 
 
 # ============================================================
@@ -834,8 +914,8 @@ def allowed_file(filename):
 import os
 import re
 
-def save_student_id(file, student_id_number):
-    extension = os.path.splitext(file.filename)[1].lower()
+def save_student_id(file_storage, student_id_number):
+    extension = os.path.splitext(file_storage.filename)[1].lower()
 
     if extension not in [".jpg", ".jpeg", ".png", ".webp"]:
         raise ValueError("Invalid student ID image format")
@@ -848,13 +928,12 @@ def save_student_id(file, student_id_number):
     if not safe_student_id:
         raise ValueError("Invalid Student ID Number")
 
-    filename = f"{safe_student_id}{extension}"
-
     return upload_to_supabase(
-        file=file,
-        bucket="student-ids",
-        path=filename
+        file_storage,
+        bucket=STUDENT_IDS_BUCKET,
+        folder=safe_student_id
     )
+
 
 
 # ============================================================
@@ -1023,7 +1102,7 @@ def register():
                 flash("This student ID number is already registered.")
                 return redirect(url_for("register"))
 
-            saved_file = save_student_id(id_card)
+            saved_file = save_student_id(id_card, student_id_number)
 
             cursor = conn.execute("""
                 INSERT INTO users
@@ -1049,7 +1128,7 @@ def register():
             user_id = cursor.fetchone()["id"]
             conn.commit()
 
-        except psycopg.IntegrityError:
+        except DatabaseIntegrityError:
             conn.rollback()
             flash(
                 "This email, student ID or branch and roll number "
@@ -2128,7 +2207,7 @@ def add_item():
 
             flash("Your item has been listed successfully!")
 
-        except psycopg.Error:
+        except DatabaseError:
             conn.rollback()
             app.logger.exception("Unable to add item.")
             flash("Unable to list your item. Please try again.")
@@ -2305,7 +2384,7 @@ def request_item(item_id):
                 conn.commit()
                 flash("Borrow request sent successfully!")
                 return redirect(url_for("my_requests"))
-            except psycopg.errors.UniqueViolation:
+            except DatabaseUniqueViolation:
                 conn.rollback()
                 flash("You already have a pending request for this item.")
                 return redirect(url_for("my_requests"))
@@ -2525,17 +2604,6 @@ create_table()
 # 32. RUN APPLICATION
 # ============================================================
 
-if __name__ == "__main__":
-
-    app.run(
-
-        debug=os.environ.get(
-            "FLASK_DEBUG",
-            "1"
-        ) == "1"
-
-    )
-
 @app.cli.command("create-admin")
 def create_admin():
 
@@ -2572,3 +2640,15 @@ def create_admin():
 
     finally:
         conn.close()
+
+if __name__ == "__main__":
+
+    app.run(
+
+        debug=os.environ.get(
+            "FLASK_DEBUG",
+            "1"
+        ) == "1"
+
+    )
+
