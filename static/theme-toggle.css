@@ -1,0 +1,51 @@
+/* BorrowBuddy single-tap theme button */
+.bb-theme-toggle {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid #E8D9AF;
+    border-radius: 50%;
+    background: #FFF9EA;
+    color: #70283D;
+    cursor: pointer;
+    font: inherit;
+    transition: background .2s ease, color .2s ease, border-color .2s ease,
+                transform .2s ease;
+}
+
+.bb-theme-toggle:hover {
+    background: #F3E5C7;
+    transform: rotate(12deg);
+}
+
+.bb-theme-toggle:focus-visible {
+    outline: 3px solid #D98278;
+    outline-offset: 3px;
+}
+
+.bb-theme-toggle-icon {
+    display: block;
+    font-size: 21px;
+    line-height: 1;
+}
+
+html[data-theme="dark"] .bb-theme-toggle {
+    background: #29212A;
+    color: #E2A3B8;
+    border-color: #51404A;
+}
+
+html[data-theme="dark"] .bb-theme-toggle:hover {
+    background: #382530;
+}
+
+/* Keep header actions aligned when the theme control is present. */
+.bb-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}

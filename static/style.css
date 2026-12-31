@@ -5149,3 +5149,83 @@ body.bb-login-page {
 .requests-page .request-item-heading h3 {
     margin: 0;
 }
+
+/* LOGIN PAGE — THEME-AWARE BORROWBUDDY LOGO */
+
+.bb-login-brand .bb-login-logo {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 280px;
+    height: 90px;
+}
+
+.bb-login-brand .bb-login-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+html:not([data-theme="dark"]) .bb-login-brand .brand-logo-light {
+    display: block !important;
+}
+
+html:not([data-theme="dark"]) .bb-login-brand .brand-logo-dark {
+    display: none !important;
+}
+
+html[data-theme="dark"] .bb-login-brand .brand-logo-light {
+    display: none !important;
+}
+
+html[data-theme="dark"] .bb-login-brand .brand-logo-dark {
+    display: block !important;
+}
+
+@media (max-width: 600px) {
+    .bb-login-brand .bb-login-logo {
+        width: 220px;
+        height: 70px;
+    }
+}
+
+/* =========================================
+   EXPLORE SEARCH — DARK MODE FIX
+========================================= */
+
+html[data-theme="dark"] .explore-page .explore-search-section {
+    background: #211B22 !important;
+    border-color: #51404A !important;
+}
+
+html[data-theme="dark"] .explore-page .explore-search-input {
+    background: #29212A !important;
+    border-color: #51404A !important;
+}
+
+html[data-theme="dark"] .explore-page .explore-search-input input {
+    background: transparent !important;
+    color: #F1E5EB !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+html[data-theme="dark"] .explore-page .explore-search-input input::placeholder {
+    color: #B7A5AE !important;
+    opacity: 1 !important;
+}
+
+html[data-theme="dark"] .explore-page .explore-search .search-icon {
+    color: #E2A3B8 !important;
+}
+
+html[data-theme="dark"] .explore-page .explore-search select {
+    background: #29212A !important;
+    color: #F1E5EB !important;
+    border-color: #51404A !important;
+}
+
+html[data-theme="dark"] .explore-page .explore-search select option {
+    background: #29212A;
+    color: #F1E5EB;
+}

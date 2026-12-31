@@ -1,9 +1,9 @@
 
+
 /* =========================================================
    BORROWBUDDY — SHARED BRAND & NAVIGATION
-   Edit this file for the logo and navbar only.
-   Page-specific styling remains in ../style.css.
-========================================================= */
+   Logo + Navbar Styling
+   ========================================================= */
 
 
 /* =========================
@@ -19,6 +19,7 @@
     --bb-text: #0A0A0A;
     --bb-muted: #81727A;
 }
+
 
 /* =========================
    HEADER
@@ -40,41 +41,56 @@
     backdrop-filter: blur(14px);
 }
 
+
 /* =========================
    BORROWBUDDY LOGO
 ========================= */
-/* BorrowBuddy PNG Logo */
 
 .brand-logo {
     display: flex;
     align-items: center;
+    justify-content: flex-start;
     flex-shrink: 0;
+    width: 240px;
     height: 65px;
     overflow: hidden;
 }
 
+/* Both logo images use identical dimensions */
+
 .brand-logo img {
-    width: 240px;
-    height: 65px;
+    width: 100% !important;
+    height: 100% !important;
     object-fit: contain;
-    display: block;
+    object-position: left center;
 }
 
-/* Mobile Responsive */
 
-@media (max-width: 768px) {
-    .brand-logo img {
-        width: 200px;
-        height: 55px;
-    }
+/* =========================
+   LIGHT MODE LOGO
+========================= */
+
+html:not([data-theme="dark"]) .brand-logo-light {
+    display: block !important;
 }
 
-@media (max-width: 480px) {
-    .brand-logo img {
-        width: 135px;
-        height: 40px;
-    }
+html:not([data-theme="dark"]) .brand-logo-dark {
+    display: none !important;
 }
+
+
+/* =========================
+   DARK MODE LOGO
+========================= */
+
+html[data-theme="dark"] .brand-logo-light {
+    display: none !important;
+}
+
+html[data-theme="dark"] .brand-logo-dark {
+    display: block !important;
+}
+
 
 /* =========================
    NAVIGATION
@@ -127,6 +143,7 @@
     transform: scaleX(1);
 }
 
+
 /* =========================
    HEADER BUTTON
 ========================= */
@@ -148,6 +165,8 @@
 .bb-site-header .button:hover {
     background: var(--bb-burgundy-hover);
 }
+
+
 /* =========================
    TABLET & MOBILE HEADER
 ========================= */
@@ -165,20 +184,23 @@
         padding: 16px 10px;
     }
 
-    /* PNG LOGO - FIRST ROW */
+    /* Logo - first row */
+
     .bb-site-header .brand-logo {
         grid-column: 1 / -1;
         grid-row: 1;
         justify-self: center;
     }
 
-    /* Flatten navigation and action wrappers */
+    /* Flatten navigation wrappers */
+
     .bb-site-header .bb-main-nav,
     .bb-site-header .bb-header-actions {
         display: contents;
     }
 
-    /* HOME, EXPLORE, LOGIN, JOIN */
+    /* Navigation links */
+
     .bb-site-header .main-nav a,
     .bb-site-header .nav-login,
     .bb-site-header .button {
@@ -205,6 +227,7 @@
     }
 }
 
+
 /* =========================
    SMALL MOBILE
 ========================= */
@@ -217,7 +240,6 @@
         padding: 14px 6px;
     }
 
-
     .bb-site-header .main-nav a,
     .bb-site-header .nav-login {
         font-size: 9px;
@@ -228,6 +250,7 @@
         font-size: 8px;
     }
 }
+
 
 /* =========================
    VERY SMALL MOBILE
@@ -241,7 +264,6 @@
         padding-right: 3px;
     }
 
-
     .bb-site-header .main-nav a,
     .bb-site-header .nav-login {
         font-size: 8px;
@@ -253,3 +275,137 @@
     }
 }
 
+
+/* =========================
+   RESPONSIVE LOGO SIZE
+========================= */
+
+/* Desktop */
+
+@media (min-width: 769px) {
+    .brand-logo {
+        width: 240px;
+        height: 65px;
+    }
+}
+
+/* Tablet */
+
+@media (max-width: 768px) {
+    .brand-logo {
+        width: 200px;
+        height: 55px;
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 480px) {
+    .brand-logo {
+        width: 135px;
+        height: 40px;
+    }
+}
+
+/* LOGIN & JOIN PAGE — DARK MODE LOGO */
+
+html[data-theme="dark"] body.auth-page .brand-logo-light {
+    display: none !important;
+}
+
+html[data-theme="dark"] body.auth-page .brand-logo-dark {
+    display: block !important;
+}
+
+/* Light mode */
+html:not([data-theme="dark"]) body.auth-page .brand-logo-light {
+    display: block !important;
+}
+
+html:not([data-theme="dark"]) body.auth-page .brand-logo-dark {
+    display: none !important;
+}
+
+
+/* =========================================================
+   LOGIN & JOIN (REGISTER) — LOGO THEME SWITCH
+   Requires both image elements in the shared brand partial:
+   .brand-logo-light and .brand-logo-dark
+========================================================= */
+
+/* Keep both logo variants in the exact same image box */
+.brand-logo {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.brand-logo img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
+    object-position: left center !important;
+}
+
+/* LIGHT THEME — show burgundy logo */
+html:not([data-theme="dark"]) .brand-logo-light,
+html[data-theme="light"] .brand-logo-light {
+    display: block !important;
+}
+
+html:not([data-theme="dark"]) .brand-logo-dark,
+html[data-theme="light"] .brand-logo-dark {
+    display: none !important;
+}
+
+/* DARK THEME — show light logo on every page, including Login and Join */
+html[data-theme="dark"] .brand-logo-light {
+    display: none !important;
+}
+
+html[data-theme="dark"] .brand-logo-dark {
+    display: block !important;
+}
+
+/* Explicit Login / Register coverage */
+html[data-theme="dark"] body.auth-page .brand-logo-light,
+html[data-theme="dark"] body.login-page .brand-logo-light,
+html[data-theme="dark"] body.register-page .brand-logo-light {
+    display: none !important;
+}
+
+html[data-theme="dark"] body.auth-page .brand-logo-dark,
+html[data-theme="dark"] body.login-page .brand-logo-dark,
+html[data-theme="dark"] body.register-page .brand-logo-dark {
+    display: block !important;
+}
+
+
+/* BORROWBUDDY LOGO — DARK MODE SWITCH FIX */
+
+/* Dark theme: hide black logo */
+html[data-theme="dark"] .brand-logo-light,
+body[data-theme="dark"] .brand-logo-light,
+html.dark .brand-logo-light,
+body.dark .brand-logo-light {
+    display: none !important;
+}
+
+/* Dark theme: show cream logo */
+html[data-theme="dark"] .brand-logo-dark,
+body[data-theme="dark"] .brand-logo-dark,
+html.dark .brand-logo-dark,
+body.dark .brand-logo-dark {
+    display: block !important;
+}
+
+/* Light theme: show black/burgundy logo */
+html:not([data-theme="dark"]) .brand-logo-light,
+body[data-theme="light"] .brand-logo-light {
+    display: block !important;
+}
+
+html:not([data-theme="dark"]) .brand-logo-dark,
+body[data-theme="light"] .brand-logo-dark {
+    display: none !important;
+}

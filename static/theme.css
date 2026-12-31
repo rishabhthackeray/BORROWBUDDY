@@ -735,3 +735,308 @@ html[data-theme="light"] .logo-text {
     font-size: 17px;
     z-index: 2;
 }
+
+
+
+/* =========================================================
+   EXPLORE PAGE — DARK THEME POLISH
+   Only applies when html[data-theme="dark"] is active.
+   The existing light theme is not modified.
+========================================================= */
+
+/* Page and section surfaces */
+html[data-theme="dark"] body.explore-page {
+    background: #151317 !important;
+    color: #F1E5EB !important;
+}
+
+html[data-theme="dark"] .explore-page .explore-container {
+    background: transparent !important;
+    color: #F1E5EB !important;
+}
+
+html[data-theme="dark"] .explore-page .explore-heading,
+html[data-theme="dark"] .explore-page .explore-results {
+    color: #F1E5EB !important;
+}
+
+/* Page headings and eyebrow labels */
+html[data-theme="dark"] .explore-page .explore-heading h1,
+html[data-theme="dark"] .explore-page .results-heading h2 {
+    color: #F1E5EB !important;
+}
+
+html[data-theme="dark"] .explore-page .explore-eyebrow {
+    color: #C77D98 !important;
+}
+
+/* Search panel */
+html[data-theme="dark"] .explore-page .explore-search-section {
+    background: #211B22 !important;
+    border: 1px solid #40313A !important;
+    border-radius: 18px !important;
+    box-shadow: none !important;
+}
+
+html[data-theme="dark"] .explore-page .explore-search {
+    background: transparent !important;
+}
+
+html[data-theme="dark"] .explore-page .explore-search-input {
+    background: #29212A !important;
+    border: 1px solid #51404A !important;
+    border-radius: 12px !important;
+}
+
+html[data-theme="dark"] .explore-page .search-icon {
+    color: #E2A3B8 !important;
+}
+
+html[data-theme="dark"] .explore-page .explore-search input,
+html[data-theme="dark"] .explore-page .explore-search select {
+    background: #29212A !important;
+    color: #F1E5EB !important;
+    border: 1px solid #51404A !important;
+}
+
+html[data-theme="dark"] .explore-page .explore-search-input input {
+    background: transparent !important;
+    border: 0 !important;
+}
+
+html[data-theme="dark"] .explore-page .explore-search input::placeholder {
+    color: #B7A5AE !important;
+    opacity: 1;
+}
+
+html[data-theme="dark"] .explore-page .explore-search select option {
+    background: #29212A !important;
+    color: #F1E5EB !important;
+}
+
+html[data-theme="dark"] .explore-page .explore-search input:focus,
+html[data-theme="dark"] .explore-page .explore-search select:focus {
+    border-color: #C77D98 !important;
+    outline: 2px solid rgba(199, 125, 152, .16) !important;
+}
+
+/* Search button */
+html[data-theme="dark"] .explore-page .explore-search button {
+    background: #91465A !important;
+    color: #FFFFFF !important;
+    border: 1px solid #A65D78 !important;
+    box-shadow: none !important;
+}
+
+html[data-theme="dark"] .explore-page .explore-search button:hover {
+    background: #A6536C !important;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, .22) !important;
+}
+
+/* Results count */
+html[data-theme="dark"] .explore-page .results-count {
+    background: #211B22 !important;
+    color: #E2A3B8 !important;
+    border: 1px solid #40313A !important;
+}
+
+/* Item cards */
+html[data-theme="dark"] .explore-page .explore-item-card {
+    background: #211B22 !important;
+    color: #F1E5EB !important;
+    border: 1px solid #493641 !important;
+    border-radius: 18px !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .16) !important;
+    overflow: hidden;
+}
+
+html[data-theme="dark"] .explore-page .explore-item-card:hover {
+    background: #29212A !important;
+    border-color: #A65D78 !important;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, .28) !important;
+}
+
+/* Image / illustration area.
+   Actual uploaded item photos remain unchanged. */
+html[data-theme="dark"] .explore-page .item-visual {
+    background:
+        radial-gradient(circle at 50% 45%, rgba(145, 70, 90, .24), transparent 65%),
+        linear-gradient(135deg, #302630, #211B22) !important;
+}
+
+html[data-theme="dark"] .explore-page .item-visual .item-photo {
+    background: #211B22 !important;
+}
+
+html[data-theme="dark"] .explore-page .item-category-tag {
+    background: #70283D !important;
+    color: #FFF9EA !important;
+    border: 1px solid #A65D78 !important;
+}
+
+/* Item details and typography */
+html[data-theme="dark"] .explore-page .explore-item-details {
+    background: #211B22 !important;
+    color: #F1E5EB !important;
+}
+
+html[data-theme="dark"] .explore-page .explore-item-details h3 {
+    color: #F6EAF0 !important;
+}
+
+html[data-theme="dark"] .explore-page .item-description {
+    color: #B7A5AE !important;
+}
+
+html[data-theme="dark"] .explore-page .item-meta {
+    border-top: 1px solid #493641 !important;
+    border-bottom: 1px solid #493641 !important;
+}
+
+html[data-theme="dark"] .explore-page .item-meta span {
+    color: #D8C9D0 !important;
+}
+
+html[data-theme="dark"] .explore-page .item-meta strong {
+    color: #C77D98 !important;
+}
+
+/* Available / unavailable status */
+html[data-theme="dark"] .explore-page .available-status {
+    background: #20382C !important;
+    color: #A9D9B6 !important;
+    border: 1px solid #315B43 !important;
+}
+
+html[data-theme="dark"] .explore-page .available-status .status-dot {
+    background: #79C58D !important;
+}
+
+html[data-theme="dark"] .explore-page .status.unavailable,
+html[data-theme="dark"] .explore-page .status-unavailable {
+    background: #493038 !important;
+    color: #F1B8C1 !important;
+    border: 1px solid #704451 !important;
+}
+
+/* Request buttons */
+html[data-theme="dark"] .explore-page .request-btn {
+    background: #91465A !important;
+    color: #FFFFFF !important;
+    border: 1px solid #A65D78 !important;
+}
+
+html[data-theme="dark"] .explore-page .request-btn:hover {
+    background: #A6536C !important;
+    color: #FFFFFF !important;
+}
+
+/* Empty state and bottom call-to-action */
+html[data-theme="dark"] .explore-page .explore-empty-state {
+    background: #211B22 !important;
+    color: #F1E5EB !important;
+    border: 1px solid #40313A !important;
+}
+
+html[data-theme="dark"] .explore-page .explore-empty-state h2,
+html[data-theme="dark"] .explore-page .explore-empty-state h3 {
+    color: #F1E5EB !important;
+}
+
+html[data-theme="dark"] .explore-page .explore-empty-state p {
+    color: #B7A5AE !important;
+}
+
+html[data-theme="dark"] .explore-page .empty-illustration {
+    background: #382530 !important;
+    color: #E2A3B8 !important;
+}
+
+html[data-theme="dark"] .explore-page .explore-cta {
+    background: linear-gradient(120deg, #382530, #70283D) !important;
+    color: #FFF9EA !important;
+    border: 1px solid #704451 !important;
+}
+
+html[data-theme="dark"] .explore-page .explore-cta h2,
+html[data-theme="dark"] .explore-page .explore-cta p {
+    color: #FFF9EA !important;
+}
+
+html[data-theme="dark"] .explore-page .explore-cta .button,
+html[data-theme="dark"] .explore-page .explore-cta a {
+    color: #FFFFFF !important;
+}
+
+/* Keep footer consistent on Explore */
+html[data-theme="dark"] .explore-page .site-footer {
+    background: #151317 !important;
+    color: #B7A5AE !important;
+    border-top: 1px solid #40313A !important;
+}
+
+/* Small-screen search and cards */
+@media (max-width: 760px) {
+    html[data-theme="dark"] .explore-page .explore-search-section {
+        padding: 14px !important;
+    }
+
+    html[data-theme="dark"] .explore-page .explore-item-card {
+        border-radius: 15px !important;
+    }
+}
+
+
+/* EXPLORE SEARCH — DARK MODE */
+
+html[data-theme="dark"] body.explore-page .explore-search-section {
+    background: #211B22 !important;
+    border: 1px solid #40313A !important;
+}
+
+html[data-theme="dark"] body.explore-page .explore-search-input {
+    background: #29212A !important;
+    border: 1px solid #51404A !important;
+}
+
+html[data-theme="dark"] body.explore-page .explore-search-input input,
+html[data-theme="dark"] body.explore-page .explore-search input[type="text"] {
+    background: #29212A !important;
+    color: #F6EAF0 !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+html[data-theme="dark"] body.explore-page .explore-search input::placeholder {
+    color: #B7A5AE !important;
+    opacity: 1 !important;
+}
+
+html[data-theme="dark"] body.explore-page .explore-search select {
+    background: #29212A !important;
+    color: #F6EAF0 !important;
+    border: 1px solid #51404A !important;
+}
+
+html[data-theme="dark"] body.explore-page .explore-search button {
+    background: #91465A !important;
+    color: #FFFFFF !important;
+    border: none !important;
+}
+
+html[data-theme="dark"] body.explore-page .search-icon {
+    color: #E2A3B8 !important;
+}
+
+/* LOGIN AND REGISTER — ALWAYS LIGHT THEME */
+
+html[data-theme="dark"] body.auth-page {
+    background: #FFF9EA !important;
+    color: #39232B !important;
+}
+
+html[data-theme="dark"] body.auth-page .auth-card,
+html[data-theme="dark"] body.auth-page .auth-container {
+    background: #FFFDF7 !important;
+    color: #39232B !important;
+}

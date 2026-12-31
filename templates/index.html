@@ -28,7 +28,13 @@
 
     <!-- GLOBAL THEME JS -->
     <script src="{{ url_for('static', filename='theme.js') }}?v=4" defer></script>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/theme-toggle.css') }}">
 </head>
+
+<script src="{{ url_for('static', filename='script.js') }}" defer></script>
+
 <body>
 {% include 'partials/navbar.html' %}
 
