@@ -1602,15 +1602,6 @@ def admin_verifications():
             ORDER BY id DESC
         """).fetchall()
 
-        rejected_users = conn.execute("""
-            SELECT
-                id, name, email, college_name, branch,
-                year, roll, student_id_number
-            FROM users
-            WHERE verification_status = 'rejected'
-            ORDER BY id DESC
-        """).fetchall()
-
         verified_count = conn.execute("""
             SELECT COUNT(*) AS total
             FROM users
@@ -1618,18 +1609,37 @@ def admin_verifications():
               AND is_active = TRUE
         """).fetchone()["total"]
 
-        rejected_count = len(rejected_users)
-
     finally:
         conn.close()
 
     return render_template(
         "admin_verifications.html",
         pending_users=pending_users,
-        rejected_users=rejected_users,
-        verified_count=verified_count,
-        rejected_count=rejected_count
+        verified_count=verified_count
     )
+# ============================================================
+# ADMIN - REJECTED STUDENTS (SEPARATE PAGE)
+# ============================================================
+
+@app.route("/admin/rejected-students")
+@admin_required
+def rejected_students():
+    conn = get_db()
+    try:
+        students = conn.execute("""
+            SELECT
+                id, name, email, college_name, branch,
+                year, roll, student_id_number
+            FROM users
+            WHERE verification_status = 'rejected'
+            ORDER BY id DESC
+        """).fetchall()
+    finally:
+        conn.close()
+
+    return render_template("rejected_students.html", students=students)
+
+
 # ============================================================
 # ADMIN - VERIFIED STUDENTS HISTORY
 # ============================================================

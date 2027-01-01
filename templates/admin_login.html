@@ -7,32 +7,60 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='theme.css') }}">
-<script src="{{ url_for('static', filename='theme.js') }}"></script>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/brand-nav.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='admin.css', v='admin-refresh-1') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin-login.css', v='black-login-1') }}">
 </head>
-<body class="bb-admin-login-page">
-  <main class="admin-login-layout">
-    <section class="admin-login-aside">
-      <a class="admin-brand admin-login-brand" href="{{ url_for('home') }}"><span>borrow</span><b>buddy</b><small>ADMIN CONSOLE</small></a>
-      <div class="admin-login-message"><p class="admin-kicker">CAMPUS SHARING, BUILT ON TRUST</p><h1>Good things are better shared.</h1><p>Manage student verification and help keep the BorrowBuddy community safe.</p><div class="admin-login-decoration"><span></span><span></span><span></span></div></div>
-      <p class="admin-aside-foot">BORROWBUDDY · ADMINISTRATION</p>
-    </section>
-    <section class="admin-login-panel">
-      <div class="admin-login-card">
-        <div class="admin-login-icon">⌑</div><p class="admin-kicker">RESTRICTED ACCESS</p><h2>Welcome back</h2><p class="admin-login-subtitle">Sign in with your authorised administrator account.</p>
-        {% with messages = get_flashed_messages() %}{% if messages %}<div class="admin-flashes">{% for message in messages %}<div class="admin-flash">{{ message }}</div>{% endfor %}</div>{% endif %}{% endwith %}
-        <form method="POST" action="{{ url_for('admin_login') }}" class="admin-login-form">
-          <label for="admin-email">Admin email</label><input id="admin-email" type="email" name="email" placeholder="admin@college.edu" autocomplete="username" required>
-          <label for="admin-password">Password</label><input id="admin-password" type="password" name="password" placeholder="Enter your password" autocomplete="current-password" required>
-          <button type="submit">Sign in to admin <span>→</span></button>
-        </form>
-        <div class="admin-login-links"><a href="{{ url_for('login') }}">Student login</a><a href="{{ url_for('home') }}">Back to website</a></div>
-        <p class="admin-login-security">Protected administrator access. Do not share your credentials.</p>
+<body class="bb-admin-login-black">
+  <main class="admin-login-screen">
+    <header class="admin-login-header">
+      <a class="admin-login-brand" href="{{ url_for('admin_login') }}">
+        <img src="{{ url_for('static', filename='images/borrowbuddy-logo-dark.png') }}" alt="BorrowBuddy">
+        <span>ADMIN CONSOLE</span>
+      </a>
+      <span class="admin-login-access-label">SECURE ADMINISTRATOR ACCESS</span>
+    </header>
+
+    <section class="admin-login-content">
+      <div class="admin-login-copy">
+        <p class="admin-login-kicker">BORROWBUDDY · ADMINISTRATION</p>
+        <h1>Manage your campus.<br><span>Keep it trusted.</span></h1>
+        <p class="admin-login-description">A secure control centre for student verification, listings, borrow requests and platform operations.</p>
+        <div class="admin-login-rule"><i></i><i></i><i></i></div>
+        <p class="admin-login-note">AUTHORISED PERSONNEL ONLY</p>
       </div>
+
+      <section class="admin-login-card" aria-labelledby="admin-login-title">
+        <div class="admin-login-symbol">✦</div>
+        <p class="admin-login-kicker">RESTRICTED ACCESS</p>
+        <h2 id="admin-login-title">Welcome back</h2>
+        <p class="admin-login-subtitle">Sign in with your authorised administrator account.</p>
+
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            {% for message in messages %}
+              <p class="admin-login-flash">{{ message }}</p>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('admin_login') }}" class="admin-login-form">
+          <label for="admin-email">Admin email</label>
+          <input id="admin-email" type="email" name="email" placeholder="admin@college.edu" autocomplete="username" required>
+
+          <label for="admin-password">Password</label>
+          <input id="admin-password" type="password" name="password" placeholder="Enter your password" autocomplete="current-password" required>
+
+          <button type="submit"><span>Sign in to admin</span><span aria-hidden="true">→</span></button>
+        </form>
+
+        <nav class="admin-login-links" aria-label="Other pages">
+          <a href="{{ url_for('login') }}">Student login</a>
+          <a href="{{ url_for('home') }}">Back to website</a>
+        </nav>
+        <p class="admin-login-security">Protected administrator access. Do not share your credentials.</p>
+      </section>
     </section>
+
+    <footer class="admin-login-footer">BORROWBUDDY ADMINISTRATION <span>·</span> CAMPUS SHARING, BUILT ON TRUST</footer>
   </main>
 </body>
 </html>

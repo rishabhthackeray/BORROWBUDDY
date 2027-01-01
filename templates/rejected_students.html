@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BorrowBuddy | Rejected Students</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='admin.css', v='admin-black-rejected-4') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/brand-nav.css') }}">
+</head>
+<body class="bb-admin-verifications-page">
+<div class="admin-shell">
+<main class="admin-main">
+        <div class="admin-brandbar">
+            <a class="admin-home-logo" href="{{ url_for('admin_verifications') }}" aria-label="BorrowBuddy Admin Home">
+                <img src="{{ url_for('static', filename='images/borrowbuddy-logo-dark.png') }}" alt="BorrowBuddy">
+            </a>
+            <div class="admin-brandbar-right">
+                <span>ADMIN CONTROL CENTRE</span>
+                <a class="admin-top-btn" href="{{ url_for('admin_verifications') }}">Admin Home</a>
+                <a class="admin-top-btn" href="{{ url_for('logout') }}">Log Out</a>
+            </div>
+        </div>
+
+    <header class="admin-topbar">
+      <div class="admin-welcome"><div class="admin-eyebrow">Student Management</div><h1>Rejected Students</h1><p>Applications declined by the administrator.</p></div>
+      <div class="admin-top-actions">
+                <a class="admin-top-btn" href="{{ url_for('admin_verifications') }}">← Admin Home</a><a class="admin-top-btn" href="{{ url_for('admin_verifications') }}">Pending Requests</a><a class="admin-top-btn" href="{{ url_for('verified_students') }}">Verified Students</a></div>
+    </header>
+    {% with messages = get_flashed_messages() %}{% if messages %}{% for message in messages %}<div class="admin-flash">{{ message }}</div>{% endfor %}{% endif %}{% endwith %}
+    <section class="admin-section-card">
+      <div class="admin-section-heading"><div><h2>Rejected Applications</h2><p>Student records whose verification status is rejected.</p></div><span class="admin-pill">{{ students|length }} Rejected</span></div>
+      {% if students %}
+      <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Student</th><th>College</th><th>Branch / Year</th><th>Roll No.</th><th>Student ID</th><th>Status</th></tr></thead><tbody>
+      {% for student in students %}<tr><td><span class="student-name">{{ student.name }}</span><span class="student-sub">{{ student.email }}</span></td><td>{{ student.college_name or '—' }}</td><td>{{ student.branch or '—' }}<span class="student-sub">{{ student.year or '—' }}</span></td><td>{{ student.roll or '—' }}</td><td>{{ student.student_id_number or '—' }}</td><td><span class="admin-pill">Rejected</span></td></tr>{% endfor %}
+      </tbody></table></div>
+      {% else %}<div class="admin-empty"><strong>No rejected applications</strong>Rejected student applications will appear here.</div>{% endif %}
+    </section>
+  </main>
+</div>
+</body>
+</html>
